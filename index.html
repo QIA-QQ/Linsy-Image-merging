@@ -408,7 +408,7 @@
     .pd-match-card-copy { padding: 8px; }
     .pd-match-card b { display: block; min-height: 29px; font-size: 10px; line-height: 1.4; }
     .pd-match-card strong { display: block; margin-top: 5px; color: var(--red); font-size: 12px; }
-    .pd-match-empty { display: grid; gap: 5px; margin-top: 8px; padding: 16px 12px; border-radius: 10px; background: #f5f7f8; color: var(--muted); font-size: 10px; text-align: center; }
+    .pd-match-empty { display: grid; min-height: 72px; place-items: center; margin-top: 8px; padding: 12px; border-radius: 10px; background: #f5f7f8; text-align: center; }
     .pd-match-empty b { color: var(--ink); font-size: 12px; }
     .pd-match-check { position: absolute; right: 6px; top: 6px; width: 23px; height: 23px; display: grid; place-items: center; border: 2px solid #c7cfd3; border-radius: 50%; color: transparent; background: rgba(255,255,255,.9); font-size: 11px; }
     .pd-match-card.is-selected .pd-match-check { border-color: var(--brand); color: #fff; background: var(--brand); }
@@ -631,7 +631,8 @@
       aiResult: 'assets/ai-result-living.png',
       p1: 'assets/product-01.png', p2: 'assets/product-02.png', p3: 'assets/product-03.png',
       p4: 'assets/product-04.png', p5: 'assets/product-05.png', p6: 'assets/product-06.png',
-      p7: 'assets/product-07.png', p8: 'assets/product-08.png', p9: 'assets/product-09.png'
+      p7: 'assets/product-07.png', p8: 'assets/product-08.png', p9: 'assets/product-09.png',
+      wardrobeOak: 'assets/product-wardrobe-oak.png'
     };
 
     /* 与原版“林氏放我家-无实景图”保持一致，自定义项不进入导购套系筛选。 */
@@ -654,7 +655,7 @@
       { id:'p8', name:'林氏家居奶油风软包高靠背双人床', short:'奶油风软包双人床', code:'BC360-A', category:'床', spec:'米白色 · 1.8m', price:4690, stock:3, image:ASSETS.p8, styles:['奶油风','法式风'], spaces:['卧室'] },
       { id:'p9', name:'林氏家居原木色收纳双人床', short:'原木收纳双人床', code:'UB5A-A', category:'床', spec:'原木色 · 1.5m', price:3199, stock:7, image:ASSETS.p9, styles:['原木风','北欧风'], spaces:['卧室'] },
       { id:'p10', name:'林氏家居悬浮床头柜双抽收纳柜', short:'双抽悬浮床头柜', code:'CT208-A', category:'床头柜', spec:'暖灰色 · 45cm', price:699, stock:18, image:ASSETS.p4, styles:['现代简约风','奶油风','法式风'], spaces:['卧室'] },
-      { id:'p11', name:'林氏家居六门模块化收纳衣柜', short:'模块化六门衣柜', code:'YG306-A', category:'衣柜', spec:'原木色 · 2.4m', price:3299, stock:6, image:ASSETS.p7, styles:['原木风','中式风','现代简约风'], spaces:['卧室'] },
+      { id:'p11', name:'林氏家居原木风四门收纳衣柜', short:'原木四门收纳衣柜', code:'YG418-A', category:'衣柜', spec:'原木色 · 2.2m', price:3599, stock:8, image:ASSETS.wardrobeOak, styles:['现代简约风','复古风','原木风','北欧风','中式风','奶油风','法式风'], spaces:['卧室'] },
       { id:'p12', name:'林氏家居岩板伸缩餐桌', short:'岩板伸缩餐桌', code:'CZ518-A', category:'餐桌', spec:'米灰色 · 1.4m', price:2599, stock:11, image:ASSETS.p4, styles:['现代简约风','奶油风'], spaces:['餐厅'] },
       { id:'p13', name:'林氏家居人体工学软包餐椅', short:'软包高靠背餐椅', code:'CY206-A', category:'餐椅', spec:'米白色 · 4把', price:1599, stock:22, image:ASSETS.p2, styles:['现代简约风','奶油风','法式风','北欧风'], spaces:['餐厅'] },
       { id:'p14', name:'林氏家居多功能玻璃门餐边柜', short:'多功能餐边柜', code:'CBG88-A', category:'餐边柜', spec:'胡桃色 · 1.2m', price:1899, stock:10, image:ASSETS.p7, styles:['现代简约风','复古风','中式风','原木风'], spaces:['餐厅'] },
@@ -1039,7 +1040,7 @@
       bindBack(); app.querySelectorAll('[data-free]').forEach(n=>n.onclick=()=>navigate('freeDetail',{id:n.dataset.free}));
     }
 
-    const visuallyVerifiedRecommendationCategories=new Set(['沙发','茶几','床']);
+    const visuallyVerifiedRecommendationCategories=new Set(['沙发','茶几','床','衣柜']);
     function isRecommendationVisualMatch(item){ return visuallyVerifiedRecommendationCategories.has(item.category); }
     function relatedCategoryLabel(category){ return ({休闲椅:'椅子',餐椅:'椅子'}[category]||category); }
     function relatedProductCandidates(current,category){
@@ -1078,7 +1079,7 @@
         <article class="pd-card"><h2 class="pd-title">${p.name}</h2><div class="pd-subline"><span>${p.category}</span><span>${p.spec}</span><span>库存${p.stock}件</span></div><div class="pd-price-row"><strong>${money(p.price)}</strong><span>预计货期 7 天</span></div><div class="pd-promo"><div class="pd-promo-row"><b>活动</b><span>套系同购享组合优惠，实际优惠以下单计算为准</span><span>查看</span></div><div class="pd-promo-row"><b>服务</b><span>送装一体 · 全国联保 · 7天价保</span><span>详情</span></div></div><div class="pd-service-row">${[['送','送装一体'],['保','品质保障'],['换','无忧换新'],['查','门店查货']].map(([icon,name])=>`<span class="pd-service"><i>${icon}</i>${name}</span>`).join('')}</div></article>
         <article class="pd-card"><div class="pd-section-head"><h3>规格选择</h3><span>已选：${p.spec}</span></div><div class="pd-spec-list"><div class="pd-spec-row"><span>颜色</span><div class="pd-options"><button class="pd-option is-active">${p.spec.split('·')[0].trim()}</button><button class="pd-option">深灰色</button><button class="pd-option">奶咖色</button></div></div><div class="pd-spec-row"><span>尺寸</span><div class="pd-options"><button class="pd-option is-active">标准款</button><button class="pd-option">大户型款</button><button class="pd-option">小户型款</button></div></div><div class="pd-spec-row"><span>数量</span><div class="pd-options"><button class="pd-option">−</button><button class="pd-option is-active">1</button><button class="pd-option">＋</button></div></div></div><div class="pd-stock-note">当前门店可售库存 ${p.stock} 件，支持跨店调拨；实际库存与价格以下单页面为准。</div></article>
         <article class="pd-card"><div class="pd-section-head"><h3>所属套系</h3><span>从单品扩展为完整方案</span></div><div class="association-card" data-suite="${assoc.id}"><img src="${assoc.image}" alt="${assoc.name}"><div><b>${assoc.name}</b><p>包含当前商品 · ${assoc.productIds.length}件商品 · 套系价${money(assoc.price)}</p></div></div></article>
-        <article class="pd-card"><div class="pd-section-head"><h3>搭配品推荐</h3><span>同风格 · 同空间</span></div>${recommendCategories.length?`<div class="pd-match-categories">${recommendCategories.map(category=>`<button class="pd-match-category ${state.productRecommendCategory===category?'is-active':''}" data-match-category="${category}">${relatedCategoryLabel(category)}</button>`).join('')}</div><div class="pd-match-scroll">${recs.map(r=>`<article class="pd-match-card ${state.productMatches.includes(r.id)?'is-selected':''}" data-match="${r.id}"><img src="${r.image}" alt="${r.short}"><span class="pd-match-check">✓</span><div class="pd-match-card-copy"><b>${r.short}</b><strong>${money(r.price)}</strong></div></article>`).join('')}</div><p style="margin:5px 0 0;color:var(--muted);font-size:10px">勾选商品后，可与当前商品一并加入购物车或生成搭配方案。</p>`:`<div class="pd-match-empty"><b>暂无匹配搭配品</b><span>当前风格与空间下暂无品类、商品和图片一致的推荐</span></div>`}</article>
+        <article class="pd-card"><div class="pd-section-head"><h3>搭配品推荐</h3><span>同风格 · 同空间</span></div>${recommendCategories.length?`<div class="pd-match-categories">${recommendCategories.map(category=>`<button class="pd-match-category ${state.productRecommendCategory===category?'is-active':''}" data-match-category="${category}">${relatedCategoryLabel(category)}</button>`).join('')}</div><div class="pd-match-scroll">${recs.map(r=>`<article class="pd-match-card ${state.productMatches.includes(r.id)?'is-selected':''}" data-match="${r.id}"><img src="${r.image}" alt="${r.short}"><span class="pd-match-check">✓</span><div class="pd-match-card-copy"><b>${r.short}</b><strong>${money(r.price)}</strong></div></article>`).join('')}</div><p style="margin:5px 0 0;color:var(--muted);font-size:10px">勾选商品后，可与当前商品一并加入购物车或生成搭配方案。</p>`:`<div class="pd-match-empty"><b>暂无匹配搭配品</b></div>`}</article>
         <article class="pd-card"><div class="pd-section-head"><h3>商品参数</h3><span>参数以当前 SKU 为准</span></div><div class="pd-param-grid">${params.map(([k,v])=>`<div class="pd-param"><span>${k}</span><b>${v}</b></div>`).join('')}</div></article>
         <article class="pd-card"><div class="pd-detail-nav"><span class="is-active">商品详情</span><span>规格参数</span><span>售后保障</span></div>${detailFeatures.map(feature=>`<div class="pd-feature current-product"><img src="${p.image}" alt="${feature.alt}"><div class="pd-feature-copy"><b>${feature.title}</b><p>${feature.copy}</p></div></div>`).join('')}</article>
         <article class="pd-card"><div class="pd-section-head"><h3>同系列商品</h3><span>查看更多 ›</span></div><div class="pd-recommend-grid">${sameSeries.map(item=>`<div class="pd-recommend-card" data-related-product="${item.id}"><img src="${item.image}" alt="${item.short}"><div><b>${item.short}</b><strong>${money(item.price)}</strong></div></div>`).join('')}</div></article>
