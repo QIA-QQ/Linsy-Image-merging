@@ -177,9 +177,9 @@
     .action-btn { height: 42px; border-radius: 22px; border: 1px solid var(--brand-dark); background: #fff; color: var(--brand-dark); font-weight: 800; cursor: pointer; }
     .action-btn.primary { color: #fff; background: var(--brand-dark); }
     .product-detail-actions { grid-template-columns: repeat(3, 44px) minmax(0, 1fr) minmax(0, 1.12fr); gap: 5px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.985); box-shadow: 0 -8px 22px rgba(24,38,49,.08); }
-    .product-action-short { min-width: 0; height: 52px; display: grid; place-items: center; align-content: center; gap: 2px; border: 0; padding: 0; color: #93979a; background: transparent; font-size: 10px; line-height: 1; cursor: default; }
+    .product-action-short { min-width: 0; height: 52px; display: grid; place-items: center; align-content: center; gap: 2px; border: 0; padding: 0; color: #93979a; background: transparent; font-size: 10px; line-height: 1; cursor: pointer; }
     .product-action-short svg { width: 25px; height: 25px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .product-detail-actions .action-btn { height: 48px; border-width: 2px; border-radius: 25px; padding: 0 5px; font-size: 14px; cursor: default; white-space: nowrap; }
+    .product-detail-actions .action-btn { height: 48px; border-width: 2px; border-radius: 25px; padding: 0 5px; font-size: 14px; cursor: pointer; white-space: nowrap; }
     .suite-detail-actions { grid-template-columns: 1fr 1.35fr; }
     .share-topbar { position: sticky; top: 0; z-index: 56; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 9px 12px; background: #fff; border-bottom: 1px solid var(--line); }
     .share-topbar h1 { margin: 0; font-size: 17px; }
@@ -383,6 +383,7 @@
     .pd-param b { display: block; margin-top: 3px; font-size: 10px; }
     .pd-feature { overflow: hidden; margin-top: 10px; border-radius: 12px; background: linear-gradient(145deg,#f7f0e5,#fff); }
     .pd-feature img { width: 100%; height: 190px; object-fit: cover; }
+    .pd-feature.current-product img { object-fit: contain; background: #fff; }
     .pd-feature-copy { padding: 12px; }
     .pd-feature-copy b { display: block; font-size: 14px; }
     .pd-feature-copy p { margin: 5px 0 0; color: #6b747a; font-size: 10px; line-height: 1.6; }
@@ -407,6 +408,8 @@
     .pd-match-card-copy { padding: 8px; }
     .pd-match-card b { display: block; min-height: 29px; font-size: 10px; line-height: 1.4; }
     .pd-match-card strong { display: block; margin-top: 5px; color: var(--red); font-size: 12px; }
+    .pd-match-empty { display: grid; gap: 5px; margin-top: 8px; padding: 16px 12px; border-radius: 10px; background: #f5f7f8; color: var(--muted); font-size: 10px; text-align: center; }
+    .pd-match-empty b { color: var(--ink); font-size: 12px; }
     .pd-match-check { position: absolute; right: 6px; top: 6px; width: 23px; height: 23px; display: grid; place-items: center; border: 2px solid #c7cfd3; border-radius: 50%; color: transparent; background: rgba(255,255,255,.9); font-size: 11px; }
     .pd-match-card.is-selected .pd-match-check { border-color: var(--brand); color: #fff; background: var(--brand); }
 
@@ -1036,17 +1039,29 @@
       bindBack(); app.querySelectorAll('[data-free]').forEach(n=>n.onclick=()=>navigate('freeDetail',{id:n.dataset.free}));
     }
 
+    const visuallyVerifiedRecommendationCategories=new Set(['沙发','茶几','床']);
+    function isRecommendationVisualMatch(item){ return visuallyVerifiedRecommendationCategories.has(item.category); }
     function relatedCategoryLabel(category){ return ({休闲椅:'椅子',餐椅:'椅子'}[category]||category); }
     function relatedProductCandidates(current,category){
       const spaces=current.spaces||[],styles=current.styles||[];
-      return products.filter(item=>item.id!==current.id&&item.category===category&&(item.spaces||[]).some(v=>spaces.includes(v))&&(item.styles||[]).some(v=>styles.includes(v)));
+      return products.filter(item=>item.id!==current.id&&item.category===category&&isRecommendationVisualMatch(item)&&(item.spaces||[]).some(v=>spaces.includes(v))&&(item.styles||[]).some(v=>styles.includes(v)));
     }
     function relatedCategoryOptions(current){
       const space=current.spaces?.[0]||'客厅';
       const rules={客厅:['沙发','茶几','休闲椅','边几'],卧室:['床','床头柜','衣柜'],餐厅:['餐桌','餐椅','餐边柜'],书房:['书桌','书柜','休闲椅'],阳台:['休闲椅','边几']};
       const preferred=(rules[space]||[]).filter(category=>category!==current.category&&relatedProductCandidates(current,category).length);
       if(preferred.length)return preferred;
-      return [...new Set(products.filter(item=>item.id!==current.id&&(item.spaces||[]).some(v=>(current.spaces||[]).includes(v))&&(item.styles||[]).some(v=>(current.styles||[]).includes(v))).map(item=>item.category))];
+      return [...new Set(products.filter(item=>item.id!==current.id&&item.category!==current.category&&isRecommendationVisualMatch(item)&&(item.spaces||[]).some(v=>(current.spaces||[]).includes(v))&&(item.styles||[]).some(v=>(current.styles||[]).includes(v))).map(item=>item.category))];
+    }
+
+    function productDetailFeatures(p){
+      const spaces=p.spaces?.join('、')||'当前空间';
+      const styles=p.styles?.join('、')||'当前风格';
+      return [
+        {title:'当前商品整体展示',alt:`${p.short}整体展示`,copy:`当前展示商品为${p.short}，规格为${p.spec}，适用于${spaces}。`},
+        {title:'尺寸与型号信息',alt:`${p.short}尺寸信息`,copy:`商品型号为${p.code}，页面尺寸及结构示意均对应当前 SKU。`},
+        {title:'风格与使用信息',alt:`${p.short}外观展示`,copy:`当前商品适配${styles}，展示内容仅用于说明该商品的外观与使用特征。`}
+      ];
     }
 
     function renderProductDetail(id){
@@ -1055,16 +1070,17 @@
       const recommendCategories=relatedCategoryOptions(p);
       if(!recommendCategories.includes(state.productRecommendCategory)) state.productRecommendCategory=recommendCategories[0]||'';
       const recs=relatedProductCandidates(p,state.productRecommendCategory);
-      const sameSeries=products.filter(item=>item.id!==p.id&&item.category===p.category).slice(0,4);
+      const sameSeries=products.filter(item=>item.id!==p.id&&item.category===p.category&&isRecommendationVisualMatch(item)).slice(0,4);
+      const detailFeatures=productDetailFeatures(p);
       const params=[['商品型号',p.code],['适用空间',p.spaces?.join('、')||'客厅'],['主体材质',p.category==='沙发'?'头层牛皮 / 实木框架':'实木 / 环保板材'],['风格',p.styles?.join('、')||'现代简约'],['包装件数','3件'],['安装方式','专业师傅上门安装'],['质保期限','主体结构3年'],['产地','广东佛山']];
       app.innerHTML=`<section class="page product-detail-page">${pageHead('商品详情',p.code)}
         <div class="pd-gallery"><img src="${p.image}" alt="${p.short}"><button class="pd-home-effect" data-product-effect><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4v-9Z"/><path d="M9 20v-6h6v6"/></svg>放我家效果</button><span class="pd-gallery-count">1 / 6</span></div>
         <article class="pd-card"><h2 class="pd-title">${p.name}</h2><div class="pd-subline"><span>${p.category}</span><span>${p.spec}</span><span>库存${p.stock}件</span></div><div class="pd-price-row"><strong>${money(p.price)}</strong><span>预计货期 7 天</span></div><div class="pd-promo"><div class="pd-promo-row"><b>活动</b><span>套系同购享组合优惠，实际优惠以下单计算为准</span><span>查看</span></div><div class="pd-promo-row"><b>服务</b><span>送装一体 · 全国联保 · 7天价保</span><span>详情</span></div></div><div class="pd-service-row">${[['送','送装一体'],['保','品质保障'],['换','无忧换新'],['查','门店查货']].map(([icon,name])=>`<span class="pd-service"><i>${icon}</i>${name}</span>`).join('')}</div></article>
         <article class="pd-card"><div class="pd-section-head"><h3>规格选择</h3><span>已选：${p.spec}</span></div><div class="pd-spec-list"><div class="pd-spec-row"><span>颜色</span><div class="pd-options"><button class="pd-option is-active">${p.spec.split('·')[0].trim()}</button><button class="pd-option">深灰色</button><button class="pd-option">奶咖色</button></div></div><div class="pd-spec-row"><span>尺寸</span><div class="pd-options"><button class="pd-option is-active">标准款</button><button class="pd-option">大户型款</button><button class="pd-option">小户型款</button></div></div><div class="pd-spec-row"><span>数量</span><div class="pd-options"><button class="pd-option">−</button><button class="pd-option is-active">1</button><button class="pd-option">＋</button></div></div></div><div class="pd-stock-note">当前门店可售库存 ${p.stock} 件，支持跨店调拨；实际库存与价格以下单页面为准。</div></article>
         <article class="pd-card"><div class="pd-section-head"><h3>所属套系</h3><span>从单品扩展为完整方案</span></div><div class="association-card" data-suite="${assoc.id}"><img src="${assoc.image}" alt="${assoc.name}"><div><b>${assoc.name}</b><p>包含当前商品 · ${assoc.productIds.length}件商品 · 套系价${money(assoc.price)}</p></div></div></article>
-        <article class="pd-card"><div class="pd-section-head"><h3>搭配品推荐</h3><span>同风格 · 同空间</span></div><div class="pd-match-categories">${recommendCategories.map(category=>`<button class="pd-match-category ${state.productRecommendCategory===category?'is-active':''}" data-match-category="${category}">${relatedCategoryLabel(category)}</button>`).join('')}</div><div class="pd-match-scroll">${recs.map(r=>`<article class="pd-match-card ${state.productMatches.includes(r.id)?'is-selected':''}" data-match="${r.id}"><img src="${r.image}" alt="${r.short}"><span class="pd-match-check">✓</span><div class="pd-match-card-copy"><b>${r.short}</b><strong>${money(r.price)}</strong></div></article>`).join('')}</div><p style="margin:5px 0 0;color:var(--muted);font-size:10px">勾选商品后，可与当前商品一并加入购物车或生成搭配方案。</p></article>
+        <article class="pd-card"><div class="pd-section-head"><h3>搭配品推荐</h3><span>同风格 · 同空间</span></div>${recommendCategories.length?`<div class="pd-match-categories">${recommendCategories.map(category=>`<button class="pd-match-category ${state.productRecommendCategory===category?'is-active':''}" data-match-category="${category}">${relatedCategoryLabel(category)}</button>`).join('')}</div><div class="pd-match-scroll">${recs.map(r=>`<article class="pd-match-card ${state.productMatches.includes(r.id)?'is-selected':''}" data-match="${r.id}"><img src="${r.image}" alt="${r.short}"><span class="pd-match-check">✓</span><div class="pd-match-card-copy"><b>${r.short}</b><strong>${money(r.price)}</strong></div></article>`).join('')}</div><p style="margin:5px 0 0;color:var(--muted);font-size:10px">勾选商品后，可与当前商品一并加入购物车或生成搭配方案。</p>`:`<div class="pd-match-empty"><b>暂无匹配搭配品</b><span>当前风格与空间下暂无品类、商品和图片一致的推荐</span></div>`}</article>
         <article class="pd-card"><div class="pd-section-head"><h3>商品参数</h3><span>参数以当前 SKU 为准</span></div><div class="pd-param-grid">${params.map(([k,v])=>`<div class="pd-param"><span>${k}</span><b>${v}</b></div>`).join('')}</div></article>
-        <article class="pd-card"><div class="pd-detail-nav"><span class="is-active">商品详情</span><span>规格参数</span><span>售后保障</span></div><div class="pd-feature"><img src="${assoc.image}" alt="空间搭配效果"><div class="pd-feature-copy"><b>围绕真实生活场景设计</b><p>兼顾舒适体验、空间比例和日常打理，让家具不只单件好看，放进家里也更协调。</p></div></div><div class="pd-feature"><img src="${p.image}" alt="${p.short}结构展示"><div class="pd-feature-copy"><b>${p.category==='沙发'?'头层牛皮接触面，柔韧耐用':'稳固结构，日常使用更安心'}</b><p>选用适合高频家庭使用的材料与结构，触感、支撑和耐用性取得平衡。</p></div></div><div class="pd-feature"><img src="${ASSETS.suiteCream}" alt="空间细节"><div class="pd-feature-copy"><b>细节考虑更周全</b><p>圆润边角、合理离地高度和易清洁表面，降低日常维护成本，也更适合有老人或孩子的家庭。</p></div></div></article>
+        <article class="pd-card"><div class="pd-detail-nav"><span class="is-active">商品详情</span><span>规格参数</span><span>售后保障</span></div>${detailFeatures.map(feature=>`<div class="pd-feature current-product"><img src="${p.image}" alt="${feature.alt}"><div class="pd-feature-copy"><b>${feature.title}</b><p>${feature.copy}</p></div></div>`).join('')}</article>
         <article class="pd-card"><div class="pd-section-head"><h3>同系列商品</h3><span>查看更多 ›</span></div><div class="pd-recommend-grid">${sameSeries.map(item=>`<div class="pd-recommend-card" data-related-product="${item.id}"><img src="${item.image}" alt="${item.short}"><div><b>${item.short}</b><strong>${money(item.price)}</strong></div></div>`).join('')}</div></article>
         <div class="detail-actions product-detail-actions" aria-label="商品操作栏">
           <button class="product-action-short" type="button" aria-label="购物车"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/><path d="M2.5 3.5h2.2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 7H6"/></svg><span>购物车</span></button>
@@ -1080,6 +1096,7 @@
       app.querySelectorAll('[data-match]').forEach(n=>n.onclick=()=>{const x=n.dataset.match;state.productMatches=state.productMatches.includes(x)?state.productMatches.filter(v=>v!==x):[...state.productMatches,x];renderProductDetail(p.id);});
       app.querySelectorAll('[data-related-product]').forEach(n=>n.onclick=()=>{state.productMatches=[];state.productRecommendCategory='';navigate('productDetail',{id:n.dataset.relatedProduct});});
       app.querySelectorAll('.pd-option').forEach(n=>n.onclick=()=>{const row=n.closest('.pd-options');row.querySelectorAll('.pd-option').forEach(x=>x.classList.remove('is-active'));n.classList.add('is-active');});
+      app.querySelectorAll('.product-detail-actions button').forEach(n=>n.onclick=()=>showToast('非本次演示内容'));
     }
 
     function aiCustomer(id=state.aiCustomerId){ return AI_CUSTOMERS.find(item=>item.id===id); }
