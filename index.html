@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>林氏导购平台 × 林氏放我家｜套系销售全链路 Demo</title>
+  <style>
+    :root {
+      --brand: #08aa9d;
+      --brand-dark: #156071;
+      --brand-soft: #e8f8f5;
+      --ink: #1f2528;
+      --muted: #7d858c;
+      --line: #e8ebef;
+      --panel: #f5f6f9;
+      --red: #e7342c;
+      --orange: #e59624;
+      --white: #fff;
+      --shadow: 0 12px 36px rgba(27, 42, 51, .12);
+      --phone-width: 430px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; min-height: 100%; overflow: hidden; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #dde3e9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    img { display: block; max-width: 100%; }
+    .demo-stage {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 28px;
+      padding: 24px;
+    }
+    .phone {
+      position: relative;
+      width: var(--phone-width);
+      height: calc(100vh - 48px);
+      height: calc(100dvh - 48px);
+      min-height: 0;
+      max-height: 920px;
+      overflow: hidden;
+      background: var(--panel);
+      border: 7px solid rgba(255,255,255,.78);
+      border-radius: 31px;
+      box-shadow: 0 28px 80px rgba(24, 38, 49, .22);
+    }
+    #app { height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    #app::-webkit-scrollbar { display: none; }
+    .page { min-height: 100%; padding-bottom: 82px; background: var(--panel); }
+    .page.no-bottom { padding-bottom: 18px; }
+    .primary-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-bottom: 1px solid #f1f2f4; }
+    .primary-tab { position: relative; border: 0; background: #fff; padding: 17px 2px 15px; color: #8b8f94; font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .primary-tab.is-active { color: #171a1d; font-weight: 800; }
+    .primary-tab.is-active::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 26px; height: 4px; border-radius: 3px; background: linear-gradient(90deg, #13757b, #39dbc7); transform: translateX(-50%); }
+    .search-zone { position: -webkit-sticky; position: sticky; top: 0; z-index: 26; background: rgba(255,255,255,.98); padding: 7px 10px 9px; border-bottom: 1px solid rgba(232,235,239,.9); box-shadow: 0 7px 16px rgba(28,42,50,.055); backdrop-filter: blur(12px); }
+    .search-line { display: flex; align-items: center; gap: 10px; }
+    .search-box { flex: 1; height: 34px; border-radius: 18px; border: 0; background: #f4f5f8; padding: 0 14px; color: #687078; outline: none; font-size: 12px; }
+    .view-icon { width: 30px; height: 30px; display: grid; place-items: center; border: 0; background: transparent; color: #555; cursor: pointer; }
+    .view-icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sort-row, .filter-row { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .sort-row { justify-content: space-between; padding-top: 6px; }
+    .sort-row button { border: 0; background: transparent; padding: 4px 5px; color: #555; font-size: 11px; white-space: nowrap; }
+    .sort-row button.is-active { color: #14717a; font-weight: 700; }
+    .filter-row { padding-top: 5px; }
+    .filter-chip { display: inline-flex; height: 29px; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 15px; padding: 0 10px; background: #f5f6f8; white-space: nowrap; color: #5d6368; font-size: 11px; }
+    .filter-chip .filter-arrow { flex: 0 0 auto; width: 8px; height: 8px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .filter-chip.is-active { color: var(--brand-dark); background: var(--brand-soft); font-weight: 700; }
+    .product-list { background: #fff; padding: 2px 14px 14px; }
+    .product-row { display: grid; grid-template-columns: 116px 1fr 30px; gap: 12px; padding: 15px 0; border-bottom: 1px solid #f0f1f3; cursor: pointer; }
+    .product-thumb { width: 116px; height: 116px; border-radius: 12px; background: #f5f5f5; object-fit: cover; }
+    .product-copy { min-width: 0; }
+    .product-copy h3 { margin: 1px 0 9px; font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .product-meta { color: #92979d; font-size: 11px; line-height: 1.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .price { color: var(--red); font-size: 21px; font-weight: 800; margin-top: 6px; }
+    .cart-add { align-self: end; width: 27px; height: 27px; display: grid; place-items: center; border: 0; background: transparent; font-size: 17px; line-height: 1; color: #8a8f94; padding: 0; }
+    .bottom-nav { position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; height: 70px; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .bottom-nav button { border: 0; background: transparent; color: #8e98a6; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 11px; cursor: pointer; }
+    .bottom-nav .nav-icon { font-size: 23px; line-height: 1; }
+    .bottom-nav .nav-icon svg { width: 23px; height: 23px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .bottom-nav button.is-active { color: var(--brand); }
+    .page-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 9px 12px; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .back-btn { border: 0; background: transparent; font-size: 25px; padding: 3px 8px 3px 1px; cursor: pointer; }
+    .page-head-main { flex: 1; min-width: 0; }
+    .page-head h1 { margin: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .page-head small { color: var(--muted); font-size: 10px; }
+    .head-text-btn { border: 0; background: transparent; color: var(--brand-dark); font-weight: 700; padding: 7px; }
+    .suite-catalog { display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: start; min-height: calc(100vh - 50px); min-height: calc(100dvh - 50px); background: linear-gradient(90deg, #eef0f3 0 94px, #f6f7f9 94px); }
+    .style-sidebar { position: -webkit-sticky; position: sticky; top: 0; z-index: 11; align-self: start; height: calc(var(--app-viewport-height, 760px) - 70px); max-height: calc(var(--app-viewport-height, 760px) - 70px); overflow-y: auto; overscroll-behavior: contain; background: #eef0f3; border-right: 1px solid #e3e6ea; scrollbar-width: none; }
+    .style-sidebar::-webkit-scrollbar { display: none; }
+    .style-option { position: relative; width: 100%; min-height: 52px; border: 0; border-left: 3px solid transparent; background: transparent; padding: 9px 7px; color: #596168; font-size: 12px; text-align: center; cursor: pointer; }
+    .style-option.is-active { border-left-color: var(--brand); background: #fff; color: #087a70; font-weight: 800; }
+    .suite-main { min-width: 0; }
+    .space-zone { position: -webkit-sticky; position: sticky; top: 0; z-index: 12; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; background: #fff; border-bottom: 1px solid var(--line); }
+    .space-scroll { display: flex; gap: 7px; min-width: 0; overflow-x: auto; padding: 10px 8px; scrollbar-width: none; }
+    .space-scroll::-webkit-scrollbar { display: none; }
+    .space-option { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 6px 10px; color: #596168; font-size: 11px; white-space: nowrap; cursor: pointer; }
+    .space-option.is-active { border-color: var(--brand); background: var(--brand-soft); color: #087a70; font-weight: 800; }
+    .suite-filter-trigger { position: relative; z-index: 2; display: flex; align-items: center; gap: 3px; border: 0; border-left: 1px solid var(--line); background: #fff; padding: 0 10px; color: #656d73; font-size: 11px; box-shadow: -8px 0 12px rgba(255,255,255,.95); cursor: pointer; white-space: nowrap; }
+    .suite-filter-trigger svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .suite-filter-trigger.has-filter { color: var(--brand-dark); font-weight: 800; }
+    .filter-dot { position: absolute; right: 5px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+    .suite-filter { background: #fff; padding: 13px 14px 10px; border-bottom: 1px solid var(--line); }
+    .filter-block + .filter-block { margin-top: 10px; }
+    .filter-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+    .choice-row { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; }
+    .choice { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 7px 13px; white-space: nowrap; font-size: 12px; }
+    .choice.is-active { border-color: var(--brand); background: var(--brand-soft); color: #087a70; font-weight: 700; }
+    .suite-list { display: grid; gap: 10px; padding: 10px 9px 72px; }
+    .suite-card { overflow: hidden; background: #fff; border-radius: 13px; box-shadow: 0 4px 14px rgba(30,42,50,.06); cursor: pointer; }
+    .suite-card img { width: 100%; height: 132px; object-fit: cover; }
+    .suite-card-body { padding: 10px 10px 11px; }
+    .suite-title-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .suite-title-line h3 { margin: 0; font-size: 14px; line-height: 1.35; }
+    .suite-meta { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .suite-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 9px; }
+    .suite-price strong { color: var(--red); font-size: 18px; }
+    .suite-price span { color: var(--muted); font-size: 11px; margin-left: 3px; }
+    .card-enter { border: 0; border-radius: 16px; padding: 7px 11px; color: #fff; background: var(--brand-dark); font-size: 11px; font-weight: 700; }
+    .record-fab { position: absolute; z-index: 35; right: 11px; bottom: 80px; border: 0; border-radius: 17px; padding: 8px 11px; color: #fff; background: linear-gradient(135deg, #087b72, #17b7a5); box-shadow: 0 7px 18px rgba(8, 122, 114, .24); font-size: 11px; font-weight: 750; cursor: pointer; }
+    .filter-overlay { position: absolute; z-index: 80; inset: 0; display: flex; justify-content: flex-end; background: rgba(18,24,29,.52); }
+    .filter-drawer { width: 66.666%; max-width: 286px; height: 100%; overflow-y: auto; padding: 0 0 82px; border-radius: 23px 0 0 23px; background: #f3f4f6; box-shadow: -16px 0 38px rgba(15,25,31,.18); scrollbar-width: none; }
+    .filter-drawer::-webkit-scrollbar { display: none; }
+    .filter-drawer-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; min-height: 58px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--line); }
+    .filter-drawer-head h2 { margin: 0; font-size: 17px; }
+    .filter-close { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f4f5f6; color: #697178; font-size: 20px; cursor: pointer; }
+    .filter-section { margin-bottom: 9px; padding: 15px 13px 16px; background: #fff; }
+    .filter-section h3 { margin: 0 0 12px; font-size: 15px; }
+    .filter-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .drawer-chip { min-height: 38px; border: 1px solid transparent; border-radius: 4px; background: #f7f7f7; padding: 6px 3px; color: #3f464b; font-size: 11px; cursor: pointer; }
+    .drawer-chip.is-active { border-color: var(--brand); background: #effbf9; color: #087a70; font-weight: 800; }
+    .filter-drawer-actions { position: absolute; z-index: 3; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.35fr; width: 66.666%; max-width: 286px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+    .filter-drawer-actions button { height: 44px; border: 1px solid var(--brand-dark); background: #fff; color: var(--brand-dark); font-weight: 800; cursor: pointer; }
+    .filter-drawer-actions button:first-child { border-radius: 22px 0 0 22px; }
+    .filter-drawer-actions button:last-child { border-radius: 0 22px 22px 0; color: #fff; background: var(--brand-dark); }
+    .hero { position: relative; background: #e9ecef; }
+    .hero img { width: 100%; height: 245px; object-fit: cover; }
+    .hero-badge { position: absolute; left: 13px; top: 13px; padding: 6px 10px; border-radius: 15px; color: #fff; background: rgba(30,39,45,.78); font-size: 11px; }
+    .hero-tool { position: absolute; bottom: 12px; display: flex; align-items: center; gap: 4px; border: 1px solid rgba(255,255,255,.72); border-radius: 16px; padding: 7px 10px; color: #fff; background: rgba(23,33,39,.68); box-shadow: 0 5px 16px rgba(0,0,0,.15); font-size: 11px; font-weight: 750; backdrop-filter: blur(7px); cursor: pointer; }
+    .hero-tool.effect { left: 12px; }
+    .hero-tool.share { right: 12px; }
+    .detail-card { background: #fff; margin: 10px 11px; border-radius: 15px; padding: 15px; }
+    .detail-card h2 { margin: 0 0 7px; font-size: 19px; line-height: 1.35; }
+    .detail-card p { margin: 7px 0 0; color: #6e767d; font-size: 13px; line-height: 1.65; }
+    .care-copy { display: grid; gap: 11px; }
+    .care-copy p { margin: 0; padding-left: 10px; border-left: 3px solid #d9efec; }
+    .care-copy strong { display: block; margin-bottom: 3px; color: #344047; font-size: 12px; }
+    .care-list { display: grid; gap: 5px; margin: 6px 0 0; padding: 0; list-style: none; }
+    .care-list li { position: relative; padding-left: 12px; color: #667077; font-size: 12px; line-height: 1.5; }
+    .care-list li::before { content: ""; position: absolute; left: 0; top: .58em; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); }
+    .tag-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .tag { padding: 5px 8px; border-radius: 8px; background: #f3f5f6; color: #697077; font-size: 11px; }
+    .tag.brand { background: var(--brand-soft); color: #087a70; }
+    .detail-price { display: flex; align-items: baseline; justify-content: space-between; padding-top: 12px; }
+    .detail-price strong { color: var(--red); font-size: 26px; }
+    .detail-price span { color: var(--muted); font-size: 12px; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+    .section-title h3 { margin: 0; font-size: 16px; }
+    .section-title span, .section-title button { color: var(--muted); font-size: 11px; border: 0; background: transparent; }
+    .mini-product { display: grid; grid-template-columns: 66px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #f0f1f3; }
+    .mini-product img { width: 66px; height: 66px; border-radius: 10px; object-fit: cover; background: #f5f5f5; }
+    .mini-product b { font-size: 13px; display: block; line-height: 1.4; }
+    .mini-product small { color: var(--muted); font-size: 10px; }
+    .mini-product em { color: var(--red); font-style: normal; font-weight: 800; font-size: 13px; }
+    .detail-actions { position: absolute; z-index: 30; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 58px 76px 1fr 1fr; gap: 7px; align-items: center; padding: 10px 11px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid var(--line); }
+    .action-ghost { border: 0; background: transparent; display: grid; justify-items: center; gap: 2px; font-size: 10px; cursor: pointer; }
+    .action-ghost i { font-style: normal; font-size: 20px; }
+    .action-btn { height: 42px; border-radius: 22px; border: 1px solid var(--brand-dark); background: #fff; color: var(--brand-dark); font-weight: 800; cursor: pointer; }
+    .action-btn.primary { color: #fff; background: var(--brand-dark); }
+    .product-detail-actions { grid-template-columns: repeat(3, 44px) minmax(0, 1fr) minmax(0, 1.12fr); gap: 5px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.985); box-shadow: 0 -8px 22px rgba(24,38,49,.08); }
+    .product-action-short { min-width: 0; height: 52px; display: grid; place-items: center; align-content: center; gap: 2px; border: 0; padding: 0; color: #93979a; background: transparent; font-size: 10px; line-height: 1; cursor: default; }
+    .product-action-short svg { width: 25px; height: 25px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .product-detail-actions .action-btn { height: 48px; border-width: 2px; border-radius: 25px; padding: 0 5px; font-size: 14px; cursor: default; white-space: nowrap; }
+    .suite-detail-actions { grid-template-columns: 1fr 1.35fr; }
+    .share-topbar { position: sticky; top: 0; z-index: 56; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 9px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+    .share-topbar h1 { margin: 0; font-size: 17px; }
+    .share-page { min-height: calc(100% - 54px); padding: 14px 12px 108px; background: #f3f5f7; }
+    .share-poster { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 14px 36px rgba(25,37,44,.1); }
+    .share-poster-hero img { width: 100%; height: 210px; object-fit: cover; }
+    .share-poster-title { padding: 14px; color: #fff; background: #17242b; }
+    .share-poster-title h2 { margin: 0 0 5px; font-size: 19px; line-height: 1.3; }
+    .share-poster-title p { margin: 0; color: #d3dce1; font-size: 11px; }
+    .share-poster-block { padding: 14px; border-top: 1px solid var(--line); }
+    .share-poster-block h3 { margin: 0 0 8px; font-size: 14px; }
+    .share-poster-block p { margin: 0; color: #697178; font-size: 11px; line-height: 1.6; }
+    .share-channel-actions { position: absolute; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(26,38,45,.08); }
+    .share-channel { display: grid; justify-items: center; gap: 5px; border: 0; background: transparent; padding: 0; font-size: 10px; font-weight: 650; cursor: pointer; }
+    .share-channel i { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #f1f5f5; color: #17242b; font-size: 15px; font-style: normal; font-weight: 800; }
+    .selected-dock { position: sticky; top: 54px; z-index: 15; display: grid; grid-template-columns: minmax(0, 1fr) 108px; align-items: stretch; background: #f4f6f8; border-bottom: 1px solid var(--line); }
+    .selected-strip { display: flex; gap: 8px; min-width: 0; padding: 10px 9px 10px 12px; overflow-x: auto; scrollbar-width: none; }
+    .selected-strip::-webkit-scrollbar { display: none; }
+    .selected-count { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 3px; border-left: 1px solid var(--line); background: rgba(255,255,255,.98); color: #5e686e; font-size: 11px; white-space: nowrap; box-shadow: -9px 0 15px rgba(255,255,255,.94); }
+    .selected-count b { color: var(--brand-dark); font-size: 16px; line-height: 1; }
+    .selected-tile { position: relative; flex: 0 0 68px; width: 68px; height: 68px; overflow: hidden; border: 2px solid var(--brand); border-radius: 11px; padding: 0; background: #fff; cursor: pointer; }
+    .selected-tile img { width: 100%; height: 100%; object-fit: cover; }
+    .selected-tile span { position: absolute; left: 3px; bottom: 3px; right: 3px; background: rgba(0,0,0,.64); color: #fff; border-radius: 5px; font-size: 8px; padding: 2px 3px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .selected-tile .selected-remove { left: auto; right: 3px; top: 3px; bottom: auto; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; padding: 0; background: rgba(30,39,45,.82); color: #fff; font-size: 11px; line-height: 1; }
+    .picker-primary-filter { position: relative; z-index: 14; display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 8px; align-items: center; background: #fff; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    .style-select-wrap { position: relative; }
+    .style-select-button { display: flex; width: 100%; height: 34px; align-items: center; justify-content: space-between; border: 1px solid var(--brand); border-radius: 17px; padding: 0 10px; background: var(--brand-soft); color: #087a70; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .style-select-button .select-chevron { display: grid; height: 100%; place-items: center; line-height: 1; transform: translateY(-1px); }
+    .style-dropdown { position: absolute; z-index: 25; left: 0; top: 40px; width: 156px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 12px 28px rgba(28,42,49,.18); }
+    .style-dropdown button { width: 100%; border: 0; background: #fff; padding: 10px 12px; text-align: left; font-size: 11px; cursor: pointer; }
+    .style-dropdown button.is-active { color: #087a70; background: var(--brand-soft); font-weight: 800; }
+    .picker-space-scroll { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .picker-space-scroll::-webkit-scrollbar { display: none; }
+    .picker-space-option { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 16px; padding: 7px 10px; background: #fff; color: #5d666d; font-size: 11px; white-space: nowrap; cursor: pointer; }
+    .picker-space-option.is-active { border-color: var(--brand); background: var(--brand-soft); color: #087a70; font-weight: 800; }
+    .picker-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; background: #fff; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    .picker-tools .search-box { height: 34px; font-size: 12px; }
+    .picker-more-filter { position: relative; display: flex; height: 34px; align-items: center; gap: 3px; border: 0; border-radius: 17px; padding: 0 10px; background: #f3f5f6; color: #5c656b; font-size: 11px; white-space: nowrap; cursor: pointer; }
+    .picker-more-filter svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .picker-filter-overlay { position: absolute; z-index: 85; inset: 0; display: flex; justify-content: flex-end; background: rgba(18,24,29,.5); }
+    .picker-filter-drawer { display: grid; grid-template-rows: 54px minmax(0,1fr) 64px; width: 66.666%; max-width: 286px; height: 100%; background: #fff; box-shadow: -16px 0 38px rgba(15,25,31,.18); }
+    .picker-filter-head { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid var(--line); }
+    .picker-filter-head h2 { margin: 0; font-size: 16px; }
+    .picker-filter-body { display: grid; grid-template-columns: 84px minmax(0,1fr); min-height: 0; }
+    .picker-filter-nav { overflow-y: auto; background: #f3f4f7; }
+    .picker-filter-nav button { width: 100%; min-height: 48px; border: 0; border-left: 3px solid transparent; background: transparent; color: #687078; font-size: 11px; }
+    .picker-filter-nav button.is-active { border-left-color: var(--brand); background: #fff; color: #087a70; font-weight: 800; }
+    .picker-filter-content { overflow-y: auto; padding: 14px 12px 20px; }
+    .picker-filter-group + .picker-filter-group { margin-top: 17px; }
+    .picker-filter-group h3 { margin: 0 0 9px; font-size: 13px; }
+    .picker-filter-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .picker-drawer-chip { min-height: 34px; border: 1px solid transparent; border-radius: 17px; padding: 5px 3px; background: #f6f7f9; color: #5d656b; font-size: 10px; }
+    .picker-drawer-chip.is-active { border-color: var(--brand); background: var(--brand-soft); color: #087a70; font-weight: 800; }
+    .picker-filter-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 9px; padding: 10px 12px; border-top: 1px solid var(--line); background: #fff; }
+    .picker-filter-actions button { border: 1px solid var(--brand-dark); border-radius: 22px; background: #fff; color: var(--brand-dark); font-size: 12px; font-weight: 800; }
+    .picker-filter-actions .primary { color: #fff; background: var(--brand-dark); }
+    .picker-product-list { padding: 10px 11px 95px; display: grid; gap: 9px; }
+    .picker-item { display: grid; grid-template-columns: 82px 1fr auto; gap: 10px; background: #fff; border-radius: 13px; padding: 9px; border: 2px solid transparent; }
+    .picker-item.is-selected { border-color: var(--brand); background: #fbfffe; }
+    .picker-item img { width: 82px; height: 82px; object-fit: cover; border-radius: 9px; background: #f6f6f6; }
+    .picker-item h3 { margin: 2px 0 5px; font-size: 13px; line-height: 1.35; }
+    .picker-item p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .picker-match-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+    .picker-match-tags span { padding: 3px 5px; border-radius: 6px; color: #477076; background: #eef8f6; font-size: 8px; }
+    .picker-check { width: 25px; height: 25px; border-radius: 50%; border: 2px solid #cfd4d8; align-self: center; display: grid; place-items: center; font-size: 13px; }
+    .picker-item.is-selected .picker-check { border-color: var(--brand); color: #fff; background: var(--brand); }
+    .confirm-bar { position: absolute; z-index: 32; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; background: #fff; border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    .confirm-info { flex: 1; }
+    .confirm-info b { display: block; font-size: 13px; }
+    .confirm-info span { color: var(--red); font-size: 16px; font-weight: 800; }
+    .confirm-main { height: 38px; border: 0; border-radius: 19px; background: var(--brand-dark); color: #fff; padding: 0 14px; font-size: 12px; font-weight: 800; }
+    .editable-page-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .editable-page-title h1 { min-width: 0; }
+    .title-edit-btn { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #f2f5f5; color: var(--brand-dark); font-size: 14px; cursor: pointer; transform: scaleX(-1); }
+    .rename-input { width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; outline: none; }
+    .rename-input:focus { border-color: var(--brand); }
+    .ai-placeholder { height: 245px; display: grid; place-items: center; text-align: center; background: radial-gradient(circle at 50% 35%, #effdfa 0, #e3f4f2 36%, #d8e4e6 100%); cursor: pointer; }
+    .ai-placeholder .spark { width: 62px; height: 62px; margin: auto; border-radius: 20px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #31cdb7, #117685); font-size: 28px; box-shadow: 0 13px 30px rgba(17,118,133,.22); }
+    .ai-placeholder b { display: block; margin-top: 11px; font-size: 16px; }
+    .ai-placeholder span { display: block; margin-top: 4px; color: #64747b; font-size: 11px; }
+    .free-card { display: grid; grid-template-columns: 120px 1fr; gap: 11px; background: #fff; border-radius: 14px; padding: 9px; box-shadow: 0 4px 14px rgba(30,42,50,.06); cursor: pointer; }
+    .free-cover { height: 105px; border-radius: 11px; overflow: hidden; background: #e8efef; }
+    .free-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .free-cover.empty { display: grid; place-items: center; color: var(--brand-dark); text-align: center; font-size: 10px; }
+    .free-cover.empty i { font-size: 24px; font-style: normal; display: block; }
+    .free-info h3 { margin: 2px 0 6px; font-size: 14px; line-height: 1.35; }
+    .free-info p { margin: 3px 0; color: var(--muted); font-size: 10px; }
+    .free-info strong { display: block; color: var(--red); margin-top: 7px; }
+    .status-pill { display: inline-flex; padding: 4px 7px; border-radius: 9px; background: #fff2dd; color: #a96000; font-size: 9px; }
+    .status-pill.ready { color: #06766d; background: var(--brand-soft); }
+    .product-detail-hero { background: #fff; padding: 18px 25px 8px; }
+    .product-detail-hero img { width: 100%; height: 260px; object-fit: contain; }
+    .association-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+    .association-card img { width: 100%; height: 130px; object-fit: cover; }
+    .association-card div { padding: 9px 10px; }
+    .association-card b { font-size: 13px; }
+    .association-card p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .recommend-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 9px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+    .recommend-row img { width: 62px; height: 62px; border-radius: 9px; object-fit: cover; }
+    .recommend-row b { font-size: 12px; }
+    .recommend-row p { margin: 3px 0; color: var(--muted); font-size: 9px; }
+    .check-button { width: 25px; height: 25px; border-radius: 50%; border: 1px solid #bcc5ca; background: #fff; }
+    .check-button.is-active { color: #fff; border-color: var(--brand); background: var(--brand); }
+    .static-state { min-height: 600px; display: grid; place-items: center; text-align: center; padding: 40px; color: var(--muted); }
+    .static-state i { display: block; font-size: 46px; font-style: normal; margin-bottom: 10px; }
+    .static-state b { display: block; color: var(--ink); margin-bottom: 6px; }
+    .linsy-page { min-height: 100%; padding-bottom: 20px; background: linear-gradient(180deg, #eefaf8 0, #f4f6f8 220px); }
+    .linsy-head { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.95); padding: 13px 14px; border-bottom: 1px solid var(--line); }
+    .linsy-logo { width: 39px; height: 39px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #3bdac3, #108d83); font-size: 21px; }
+    .linsy-title { flex: 1; }
+    .linsy-title b { display: block; font-size: 15px; }
+    .linsy-title span { color: var(--muted); font-size: 9px; letter-spacing: .12em; }
+    .switch-platform { border: 1px solid var(--line); border-radius: 17px; padding: 7px 10px; background: #fff; color: var(--muted); font-size: 10px; }
+    .linsy-hero { margin: 13px; padding: 20px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, #0d6f77, #15b59f); box-shadow: 0 14px 30px rgba(11,111,119,.2); }
+    .linsy-hero small { opacity: .74; }
+    .linsy-hero h2 { margin: 7px 0 8px; font-size: 24px; }
+    .linsy-hero p { margin: 0 0 16px; opacity: .83; font-size: 12px; line-height: 1.6; }
+    .white-cta { border: 0; border-radius: 21px; background: #fff; color: #087970; padding: 11px 19px; font-weight: 800; }
+    .linsy-section { margin: 13px; }
+    .linsy-section h3 { margin: 0 0 10px; font-size: 16px; }
+    .record-card { display: grid; grid-template-columns: 108px 1fr; gap: 11px; background: #fff; border-radius: 14px; padding: 9px; margin-bottom: 9px; cursor: pointer; }
+    .record-card img { width: 108px; height: 82px; border-radius: 10px; object-fit: cover; }
+    .record-card h4 { margin: 2px 0 5px; font-size: 13px; }
+    .record-card p { margin: 2px 0; color: var(--muted); font-size: 10px; }
+    .generate-card { margin: 12px; background: #fff; border-radius: 15px; padding: 15px; }
+    .generate-card h3 { margin: 0 0 13px; font-size: 16px; }
+    .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .mode-card { min-height: 62px; display: grid; place-items: center; align-content: center; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 7px 8px; background: #fff; text-align: center; }
+    .mode-card.is-active { border-color: var(--brand); background: var(--brand-soft); color: #08776f; }
+    .mode-card b { font-size: 13px; line-height: 1.25; }
+    .mode-card small { font-size: 9px; line-height: 1.25; }
+    .room-upload { height: 120px; border: 1px dashed #aebbc0; border-radius: 12px; display: grid; place-items: center; text-align: center; color: var(--muted); background: #fafbfb; }
+    .room-upload b { display: block; color: var(--ink); font-size: 13px; }
+    .big-generate { width: calc(100% - 24px); margin: 4px 12px 16px; border: 0; border-radius: 24px; padding: 14px; color: #fff; background: linear-gradient(135deg, #0e747a, #18b5a2); font-weight: 800; box-shadow: 0 12px 24px rgba(14,116,122,.18); }
+    .generating-view { min-height: 760px; display: grid; place-items: center; padding: 30px; text-align: center; background: radial-gradient(circle at 50% 38%, #f2fffc, #e4f2f2 55%, #dbe3e7); }
+    .loader { width: 86px; height: 86px; margin: auto; border-radius: 50%; border: 7px solid rgba(16,157,143,.14); border-top-color: var(--brand); animation: spin 1.05s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .generating-view h2 { margin: 20px 0 7px; }
+    .generating-view p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .effect-hero img { width: 100%; height: 270px; object-fit: cover; }
+    .effect-note { margin: 10px 12px; padding: 9px 8px; border-radius: 11px; background: #fff7e8; color: #996519; font-size: 9px; line-height: 1.35; white-space: nowrap; letter-spacing: -.02em; }
+    .linsy-tabs { position: sticky; top: 0; z-index: 18; display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-bottom: 1px solid var(--line); }
+    .linsy-tabs button { position: relative; height: 46px; border: 0; background: #fff; color: #7d858c; font-size: 13px; }
+    .linsy-tabs button.is-active { color: var(--ink); font-weight: 800; }
+    .linsy-tabs button.is-active::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 28px; height: 3px; border-radius: 3px; background: var(--brand); transform: translateX(-50%); }
+    .candidate-intro { margin: 12px; color: #667078; font-size: 11px; line-height: 1.55; }
+    .candidate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px 92px; }
+    .candidate-card { position: relative; overflow: hidden; border: 2px solid transparent; border-radius: 14px; padding: 0; background: #fff; box-shadow: 0 5px 16px rgba(30,42,50,.08); }
+    .candidate-card.is-selected { border-color: var(--brand); }
+    .candidate-card img { width: 100%; height: 180px; object-fit: cover; }
+    .candidate-check { position: absolute; right: 8px; top: 8px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--brand); font-size: 13px; }
+    .candidate-actions { position: absolute; z-index: 32; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.35fr; gap: 9px; padding: 10px 12px; background: #fff; border-top: 1px solid var(--line); }
+    .candidate-actions button { height: 40px; border: 1px solid var(--brand-dark); border-radius: 20px; background: #fff; color: var(--brand-dark); font-weight: 800; }
+    .candidate-actions .primary { color: #fff; background: var(--brand-dark); }
+    .effect-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px; }
+    .effect-actions button { border: 1px solid var(--brand-dark); background: #fff; color: var(--brand-dark); border-radius: 22px; padding: 12px; font-weight: 800; }
+    .effect-actions button.primary { color: #fff; background: var(--brand-dark); }
+    .toast { position: absolute; z-index: 100; left: 50%; bottom: 92px; transform: translate(-50%, 18px); max-width: 86%; padding: 10px 15px; border-radius: 21px; color: #fff; background: rgba(26,33,37,.9); font-size: 12px; opacity: 0; pointer-events: none; transition: .22s ease; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .dialog-mask { position: absolute; z-index: 80; inset: 0; display: grid; place-items: end center; background: rgba(21,30,35,.38); }
+    .dialog { width: 100%; border-radius: 22px 22px 0 0; background: #fff; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); }
+    .dialog h3 { margin: 0 0 8px; }
+    .dialog p { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .dialog button { width: 100%; border: 0; border-radius: 22px; padding: 12px; margin-top: 8px; font-weight: 800; }
+    .dialog .primary { color: #fff; background: var(--brand-dark); }
+    .dialog .secondary { background: #f2f4f5; }
+
+    /* 导购平台商品详情：复刻现有详情长页结构，并插入套系与搭配推荐。 */
+    .product-detail-page { padding-bottom: 76px; }
+    .pd-gallery { position: relative; background: #fff; padding: 10px 22px 8px; }
+    .pd-gallery img { width: 100%; height: 262px; object-fit: contain; background: #fafafa; }
+    .pd-gallery-count { position: absolute; right: 16px; bottom: 13px; padding: 4px 8px; border-radius: 12px; color: #fff; background: rgba(25,31,35,.62); font-size: 9px; }
+    .pd-home-effect { position: absolute; left: 15px; bottom: 13px; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; border: 1px solid rgba(255,255,255,.86); border-radius: 16px; padding: 0 11px; color: #fff; background: rgba(20,36,42,.72); box-shadow: 0 5px 15px rgba(0,0,0,.14); font-size: 10px; font-weight: 750; backdrop-filter: blur(7px); cursor: pointer; }
+    .pd-home-effect svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .pd-card { margin-top: 8px; padding: 14px; background: #fff; }
+    .pd-title { margin: 0; font-size: 17px; line-height: 1.45; }
+    .pd-subline { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--muted); font-size: 10px; }
+    .pd-price-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 11px; }
+    .pd-price-row strong { color: var(--red); font-size: 25px; }
+    .pd-price-row span { color: var(--muted); font-size: 10px; }
+    .pd-promo { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border-radius: 10px; background: #fff7eb; }
+    .pd-promo-row { display: grid; grid-template-columns: 45px 1fr auto; gap: 8px; align-items: start; font-size: 10px; }
+    .pd-promo-row b { color: #9b6100; }
+    .pd-promo-row span:last-child { color: #a66b12; }
+    .pd-service-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .pd-service { display: grid; justify-items: center; gap: 4px; color: #626c72; font-size: 9px; text-align: center; }
+    .pd-service i { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-soft); color: #087a70; font-size: 13px; font-style: normal; }
+    .pd-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+    .pd-section-head h3 { margin: 0; font-size: 15px; }
+    .pd-section-head span { color: var(--muted); font-size: 10px; }
+    .pd-spec-list { display: grid; gap: 10px; }
+    .pd-spec-row { display: grid; grid-template-columns: 58px 1fr; gap: 9px; align-items: start; }
+    .pd-spec-row > span { padding-top: 7px; color: #687178; font-size: 10px; }
+    .pd-options { display: flex; gap: 7px; flex-wrap: wrap; }
+    .pd-option { min-height: 31px; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 6px 9px; font-size: 10px; }
+    .pd-option.is-active { border-color: var(--brand); color: #087a70; background: var(--brand-soft); }
+    .pd-stock-note { margin-top: 10px; padding: 9px 10px; border-radius: 8px; background: #f6f7f8; color: #697178; font-size: 10px; line-height: 1.5; }
+    .pd-param-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .pd-param { min-height: 48px; padding: 8px 9px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .pd-param span { display: block; color: var(--muted); font-size: 9px; }
+    .pd-param b { display: block; margin-top: 3px; font-size: 10px; }
+    .pd-feature { overflow: hidden; margin-top: 10px; border-radius: 12px; background: linear-gradient(145deg,#f7f0e5,#fff); }
+    .pd-feature img { width: 100%; height: 190px; object-fit: cover; }
+    .pd-feature-copy { padding: 12px; }
+    .pd-feature-copy b { display: block; font-size: 14px; }
+    .pd-feature-copy p { margin: 5px 0 0; color: #6b747a; font-size: 10px; line-height: 1.6; }
+    .pd-detail-nav { display: grid; grid-template-columns: repeat(3,1fr); margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .pd-detail-nav span { position: relative; padding: 9px 3px; color: #757e84; font-size: 11px; text-align: center; }
+    .pd-detail-nav span.is-active { color: var(--ink); font-weight: 800; }
+    .pd-detail-nav span.is-active::after { content:""; position:absolute; left:35%; right:35%; bottom:-1px; height:3px; border-radius:3px; background:var(--brand); }
+    .pd-recommend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .pd-recommend-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .pd-recommend-card img { width: 100%; height: 115px; object-fit: cover; }
+    .pd-recommend-card div { padding: 8px; }
+    .pd-recommend-card b { display: block; font-size: 10px; line-height: 1.35; }
+    .pd-recommend-card strong { display: block; margin-top: 5px; color: var(--red); font-size: 12px; }
+    .pd-match-categories { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 9px; scrollbar-width: none; }
+    .pd-match-categories::-webkit-scrollbar, .pd-match-scroll::-webkit-scrollbar { display: none; }
+    .pd-match-category { flex: 0 0 auto; min-height: 29px; border: 1px solid var(--line); border-radius: 15px; padding: 0 11px; background: #fff; color: #5d666c; font-size: 10px; cursor: pointer; }
+    .pd-match-category.is-active { border-color: var(--brand); color: #08776e; background: var(--brand-soft); font-weight: 800; }
+    .pd-match-scroll { display: flex; gap: 9px; overflow-x: auto; padding: 2px 1px 7px; scroll-snap-type: x proximity; scrollbar-width: none; }
+    .pd-match-card { position: relative; flex: 0 0 128px; width: 128px; overflow: hidden; border: 2px solid transparent; border-radius: 11px; background: #f8f9fa; scroll-snap-align: start; cursor: pointer; }
+    .pd-match-card.is-selected { border-color: var(--brand); background: #fbfffe; }
+    .pd-match-card img { width: 100%; height: 91px; object-fit: cover; background: #fff; }
+    .pd-match-card-copy { padding: 8px; }
+    .pd-match-card b { display: block; min-height: 29px; font-size: 10px; line-height: 1.4; }
+    .pd-match-card strong { display: block; margin-top: 5px; color: var(--red); font-size: 12px; }
+    .pd-match-check { position: absolute; right: 6px; top: 6px; width: 23px; height: 23px; display: grid; place-items: center; border: 2px solid #c7cfd3; border-radius: 50%; color: transparent; background: rgba(255,255,255,.9); font-size: 11px; }
+    .pd-match-card.is-selected .pd-match-check { border-color: var(--brand); color: #fff; background: var(--brand); }
+
+    /* 林氏放我家：复用原 Demo 的品牌顶栏、生成工作台、商品选择与记录卡片。 */
+    .linsy-page.has-workbar { padding-bottom: 78px; }
+    .linsy-home-topbar { position: sticky; top: 0; z-index: 24; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 8px 13px; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .linsy-header-left { min-width: 0; display: flex; align-items: center; gap: 4px; }
+    .linsy-back { flex: 0 0 auto; width: 26px; height: 36px; border: 0; background: transparent; padding: 0; font-size: 25px; line-height: 1; cursor: pointer; }
+    .linsy-brand { width: 138px; min-height: 40px; display: flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 0; color: #15363d; }
+    .linsy-brand b { font-size: 17px; line-height: 1; letter-spacing: .04em; }
+    .linsy-brand span { padding-left: 7px; border-left: 1px solid #cfd7d9; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .linsy-user { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 17px; padding: 6px 9px; background: #fff; color: #536067; font-size: 9px; }
+    .linsy-user b { color: var(--ink); font-size: 11px; }
+    .linsy-tabs { top: 58px; }
+    .linsy-workspace { padding: 11px 12px 8px; }
+    .linsy-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
+    .linsy-mode-tab { height: 43px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #697178; font-size: 14px; font-weight: 750; }
+    .linsy-mode-tab.is-active { border-color: #087d72; color: #08766d; background: #edf9f6; }
+    .linsy-form-section { margin-bottom: 11px; padding: 14px; border: 1px solid #e3e6e9; border-radius: 13px; background: #fff; }
+    .linsy-form-section h2 { margin: 0 0 12px; font-size: 15px; }
+    .linsy-generate-types { display: flex; gap: 8px; flex-wrap: wrap; }
+    .linsy-type-chip { min-height: 34px; border: 1px solid var(--line); border-radius: 18px; padding: 7px 12px; background: #fff; font-size: 11px; }
+    .linsy-type-chip.is-active { border-color: #087d72; color: #fff; background: #128176; }
+    .linsy-form-note { margin: 10px 0 0; color: #687178; font-size: 10px; line-height: 1.65; }
+    .linsy-upload-box { height: 142px; display: grid; place-items: center; overflow: hidden; border: 1px dashed #aebbc0; border-radius: 11px; background: #fafbfc; text-align: center; cursor: pointer; }
+    .linsy-upload-box img { width: 100%; height: 100%; object-fit: cover; }
+    .linsy-upload-box b { font-size: 13px; }
+    .linsy-selected-head { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .linsy-selected-head strong { font-size: 12px; }
+    .linsy-select-button { height: 31px; border: 1px solid var(--line); border-radius: 8px; padding: 0 11px; background: #fff; color: #263137; font-size: 11px; font-weight: 750; }
+    .linsy-selected-grid { display: grid; gap: 7px; margin-top: 8px; }
+    .linsy-selected-item { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 9px; align-items: center; min-height: 63px; padding: 6px 28px 6px 6px; border: 1px solid var(--line); border-radius: 9px; }
+    .linsy-selected-item img { width: 54px; height: 50px; border-radius: 7px; object-fit: cover; }
+    .linsy-selected-item b { display: block; font-size: 10px; }
+    .linsy-selected-item span { color: var(--muted); font-size: 9px; }
+    .linsy-selected-remove { position: absolute; right: 6px; top: 6px; width: 19px; height: 19px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #667078; background: #eef1f2; font-size: 12px; }
+    .linsy-workbar { position: absolute; z-index: 35; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.98); border-top: 1px solid var(--line); }
+    .linsy-workbar button { width: 100%; height: 43px; border: 0; border-radius: 9px; color: #fff; background: #147f75; font-size: 14px; font-weight: 800; }
+    .linsy-picker-page { min-height: 100%; padding-bottom: 74px; background: #f4f6f8; }
+    .linsy-picker-tools { padding: 10px 12px; background: #fff; }
+    .linsy-picker-search { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .linsy-picker-search input { height: 34px; border: 0; border-radius: 18px; padding: 0 13px; background: #f3f5f7; font-size: 11px; outline: none; }
+    .linsy-picker-search button { border: 1px solid var(--line); border-radius: 17px; background: #fff; padding: 0 12px; font-size: 11px; }
+    .linsy-picker-list { display: grid; gap: 9px; padding: 10px 12px; }
+    .linsy-spu-card { display: grid; gap: 9px; padding: 10px; overflow: hidden; border: 1px solid #e1e5e8; border-radius: 12px; background: #fff; }
+    .linsy-spu-head { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 9px; align-items: center; }
+    .linsy-spu-head img { width: 62px; height: 62px; border: 1px solid var(--line); border-radius: 8px; background: #f2f4f5; object-fit: cover; }
+    .linsy-spu-head h3 { margin: 0; font-size: 12px; line-height: 1.4; }
+    .linsy-spu-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .linsy-sku-strip { display: flex; gap: 8px; overflow-x: auto; padding: 1px 1px 3px; scrollbar-width: none; }
+    .linsy-sku-strip::-webkit-scrollbar { display: none; }
+    .linsy-sku-card { position: relative; flex: 0 0 112px; min-height: 143px; overflow: visible; border: 1px solid var(--line); border-radius: 9px; padding: 6px; background: #fff; text-align: left; }
+    .linsy-sku-card.is-selected { border-color: #0b9e91; background: #effaf8; box-shadow: inset 0 0 0 1px #0b9e91; }
+    .linsy-sku-card img { width: 100%; height: 82px; border-radius: 6px; background: #f2f4f5; object-fit: cover; }
+    .linsy-sku-card b { display: block; margin-top: 5px; overflow: hidden; font-size: 10px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .linsy-sku-card small { display: block; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .linsy-sku-check { position: absolute; right: 5px; top: 5px; width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid #cbd3d7; border-radius: 6px; color: transparent; background: rgba(255,255,255,.94); font-size: 11px; font-weight: 900; }
+    .linsy-sku-card.is-selected .linsy-sku-check { border-color: var(--brand); color: #fff; background: var(--brand); }
+    .linsy-related-products { display: grid; gap: 7px; padding-top: 9px; border-top: 1px solid var(--line); }
+    .linsy-related-products > b { color: #1670c7; font-size: 10px; }
+    .linsy-related-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .linsy-related-strip::-webkit-scrollbar { display: none; }
+    .linsy-related-card { position: relative; flex: 0 0 82px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; padding: 5px; background: #fff; text-align: left; }
+    .linsy-related-card.is-selected { border-color: var(--brand); background: #effaf8; }
+    .linsy-related-card img { width: 100%; height: 58px; border-radius: 5px; object-fit: cover; }
+    .linsy-related-card span { display: block; margin-top: 4px; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .linsy-suite-pick { padding: 10px; border-radius: 12px; background: #fff; }
+    .linsy-suite-pick + .linsy-suite-pick { margin-top: 9px; }
+    .linsy-suite-pick-head { display: flex; justify-content: space-between; gap: 8px; }
+    .linsy-suite-pick-head b { font-size: 12px; }
+    .linsy-suite-pick-head strong { color: var(--red); font-size: 12px; }
+    .linsy-suite-products { display: flex; gap: 7px; overflow-x: auto; margin-top: 8px; }
+    .linsy-suite-product { position: relative; flex: 0 0 64px; width: 64px; height: 64px; overflow: hidden; border: 2px solid transparent; border-radius: 8px; background: #f4f5f6; }
+    .linsy-suite-product.is-selected { border-color: var(--brand); }
+    .linsy-suite-product img { width: 100%; height: 100%; object-fit: cover; }
+    .linsy-picker-footer { position: absolute; z-index: 35; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 9px; align-items: center; padding: 9px 12px; background: #fff; border-top: 1px solid var(--line); }
+    .linsy-picked-strip { display: flex; gap: 6px; min-width: 0; overflow-x: auto; }
+    .linsy-picked-thumb { position: relative; flex: 0 0 42px; width: 42px; height: 42px; }
+    .linsy-picked-thumb img { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; }
+    .linsy-picked-thumb button { position: absolute; right: -3px; top: -3px; width: 16px; height: 16px; border: 0; border-radius: 50%; color: #fff; background: #343b3f; padding: 0; font-size: 10px; }
+    .linsy-picker-footer > button { height: 38px; border: 0; border-radius: 19px; padding: 0 14px; color: #fff; background: #147f75; font-size: 11px; font-weight: 800; }
+    .linsy-filter-overlay { position: absolute; z-index: 90; inset: 0; display: flex; justify-content: flex-end; background: rgba(15,23,42,.44); }
+    .linsy-filter-drawer { width: 66.666%; max-width: 286px; height: 100%; overflow-y: auto; padding: 0 12px 76px; border-radius: 20px 0 0 20px; background: #fff; box-shadow: -12px 0 30px rgba(15,23,42,.18); scrollbar-width: none; }
+    .linsy-filter-drawer::-webkit-scrollbar { display: none; }
+    .linsy-filter-head { position: sticky; top: 0; z-index: 2; min-height: 56px; display: flex; align-items: center; justify-content: space-between; margin: 0 -12px 12px; padding: 0 13px; background: #fff; border-bottom: 1px solid var(--line); }
+    .linsy-filter-head h2 { margin: 0; font-size: 16px; }
+    .linsy-filter-head button { width: 31px; height: 31px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f1f3f4; color: #667078; font-size: 18px; }
+    .linsy-filter-section { margin-bottom: 17px; }
+    .linsy-filter-section h3 { margin: 0 0 9px; font-size: 13px; }
+    .linsy-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .linsy-filter-chip { min-height: 36px; border: 1px solid transparent; border-radius: 8px; padding: 5px 4px; background: #f6f7f8; color: #4f585e; font-size: 10px; }
+    .linsy-filter-chip.is-active { border-color: #0b968b; color: #08776e; background: #edf9f7; font-weight: 800; }
+    .linsy-filter-actions { position: absolute; z-index: 3; right: 0; bottom: 0; width: 66.666%; max-width: 286px; display: grid; grid-template-columns: 1fr 1.25fr; padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+    .linsy-filter-actions button { height: 40px; border: 1px solid #147f75; background: #fff; color: #147f75; font-size: 11px; font-weight: 800; }
+    .linsy-filter-actions button:first-child { border-radius: 20px 0 0 20px; }
+    .linsy-filter-actions button:last-child { border-radius: 0 20px 20px 0; color: #fff; background: #147f75; }
+    .history-tools { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .history-tools > span { color: #667078; font-size: 11px; }
+    .history-filters { display: flex; gap: 6px; }
+    .history-filter { height: 29px; border: 1px solid var(--line); border-radius: 15px; padding: 0 10px; background: #fff; color: #58636a; font-size: 10px; }
+    .history-filter.is-active { border-color: #147f75; color: #08766d; background: #edf9f6; }
+    .history-card { display: grid; grid-template-columns: 92px 1fr; gap: 10px; margin-bottom: 9px; padding: 9px; border: 1px solid #e2e6e9; border-radius: 12px; background: #fff; cursor: pointer; }
+    .history-preview { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 92px; height: 92px; overflow: hidden; border-radius: 9px; background: transparent; }
+    .history-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .history-preview.count-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .history-preview.count-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+    .history-preview.count-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .history-preview.count-3 img:first-child { grid-row: 1 / 3; }
+    .history-main { min-width: 0; }
+    .history-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; }
+    .history-head b { font-size: 12px; }
+    .history-status { flex: 0 0 auto; padding: 4px 7px; border-radius: 10px; color: #4938bb; background: #f0efff; font-size: 9px; }
+    .history-status.completed { color: #08766d; background: #e9f8f5; }
+    .history-main p { margin: 5px 0 0; color: #6e777d; font-size: 10px; }
+    .effect-actions { position: absolute; z-index: 35; left: 0; right: 0; bottom: 0; grid-template-columns: repeat(3,1fr); gap: 7px; margin: 0; padding: 10px 11px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+    .effect-actions button { min-width: 0; padding: 10px 4px; font-size: 11px; }
+
+    /* AI 推荐：作为导购平台的独立能力，仅从“所有商品”一级页进入。 */
+    .ai-recommend-fab { position: absolute; z-index: 35; right: 12px; bottom: 82px; display: flex; align-items: center; gap: 7px; min-height: 42px; border: 0; border-radius: 23px; padding: 0 15px 0 10px; color: #fff; background: linear-gradient(135deg, #164f62, #08aa9d); box-shadow: 0 10px 24px rgba(13,113,109,.3); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .ai-recommend-fab i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.18); font-size: 15px; font-style: normal; }
+    .ai-page { min-height: 100%; padding-bottom: 24px; background: #f3f6f7; }
+    .ai-page .page-head { border-bottom: 0; }
+    .ai-hero { position: relative; overflow: hidden; margin: 0 12px 12px; padding: 18px 17px 17px; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #174d61 0%, #0d827c 58%, #27c7b7 100%); box-shadow: 0 13px 28px rgba(20,86,91,.18); }
+    .ai-hero::after { content:""; position:absolute; right:-25px; top:-42px; width:132px; height:132px; border:1px solid rgba(255,255,255,.22); border-radius:50%; box-shadow: 0 0 0 27px rgba(255,255,255,.055); }
+    .ai-hero-badge { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 12px; background: rgba(255,255,255,.15); font-size: 9px; font-weight: 750; }
+    .ai-hero h2 { position: relative; z-index: 1; margin: 10px 0 6px; font-size: 21px; line-height: 1.25; }
+    .ai-hero p { position: relative; z-index: 1; width: 87%; margin: 0; color: rgba(255,255,255,.82); font-size: 11px; line-height: 1.65; }
+    .ai-workspace { display: grid; gap: 11px; padding: 0 12px; }
+    .ai-panel { padding: 15px; border: 1px solid #e4e9ea; border-radius: 15px; background: #fff; box-shadow: 0 4px 16px rgba(31,55,61,.045); }
+    .ai-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .ai-panel-head h3 { margin: 0; font-size: 15px; }
+    .ai-panel-head span { color: #879095; font-size: 9px; }
+    .ai-customer-select { width: 100%; height: 43px; border: 1px solid #dfe5e7; border-radius: 10px; padding: 0 12px; color: #293338; background: #f8fafb; font-size: 12px; outline: none; }
+    .ai-customer-select:focus { border-color: #15998d; box-shadow: 0 0 0 3px rgba(21,153,141,.1); }
+    .ai-profile { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 10px; margin-top: 11px; padding: 11px; border-radius: 12px; background: linear-gradient(135deg, #f2fbf9, #f7f9fb); }
+    .ai-avatar { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #166172, #16b3a3); font-size: 15px; font-weight: 850; }
+    .ai-profile b { display: block; font-size: 12px; }
+    .ai-profile small { display: block; margin-top: 4px; color: #758087; font-size: 9px; }
+    .ai-profile-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+    .ai-profile-tag { padding: 4px 7px; border-radius: 9px; color: #08766d; background: #e3f6f2; font-size: 9px; font-weight: 700; }
+    .ai-generate-button { width: 100%; height: 45px; margin-top: 12px; border: 0; border-radius: 10px; color: #fff; background: linear-gradient(90deg, #155d6f, #0b9d91); box-shadow: 0 8px 18px rgba(11,126,119,.18); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .ai-generate-button:disabled { color: #a8afb3; background: #e8ebed; box-shadow: none; cursor: not-allowed; }
+    .ai-empty { padding: 23px 15px; text-align: center; }
+    .ai-empty i { width: 52px; height: 52px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 18px; color: #0a8f84; background: #e8f8f5; font-size: 23px; font-style: normal; }
+    .ai-empty b { display: block; font-size: 13px; }
+    .ai-empty p { margin: 6px auto 0; max-width: 250px; color: #80898e; font-size: 10px; line-height: 1.6; }
+    .ai-loading { padding: 30px 15px; text-align: center; }
+    .ai-spinner { width: 35px; height: 35px; margin: 0 auto 12px; border: 3px solid #dcefed; border-top-color: #0b9b8f; border-radius: 50%; animation: ai-spin .8s linear infinite; }
+    .ai-loading b { display: block; font-size: 13px; }
+    .ai-loading p { margin: 6px 0 0; color: #7d878c; font-size: 10px; }
+    @keyframes ai-spin { to { transform: rotate(360deg); } }
+    .ai-result-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 15px; color: #fff; background: linear-gradient(120deg, #1c5567, #137f79); }
+    .ai-result-summary b { display: block; font-size: 14px; }
+    .ai-result-summary span { display: block; margin-top: 4px; color: rgba(255,255,255,.72); font-size: 9px; }
+    .ai-result-count { flex: 0 0 auto; width: 47px; height: 47px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.28); border-radius: 50%; background: rgba(255,255,255,.1); font-size: 20px; font-weight: 850; }
+    .ai-category { overflow: hidden; padding: 0; }
+    .ai-category-head { display: grid; grid-template-columns: 38px minmax(0,1fr); gap: 10px; align-items: center; padding: 14px 14px 11px; }
+    .ai-category-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #126f68; background: #e8f7f4; font-size: 18px; }
+    .ai-category h3 { margin: 0; font-size: 15px; }
+    .ai-category-label { display: inline-block; margin-top: 4px; color: #0d857b; font-size: 9px; font-weight: 750; }
+    .ai-reason { margin: 0 14px 12px; padding: 10px 11px; border-left: 3px solid #28b5a8; border-radius: 0 9px 9px 0; color: #58646a; background: #f5f9f9; font-size: 10px; line-height: 1.6; }
+    .ai-product-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 0 14px 14px; }
+    .ai-product-card { min-width: 0; overflow: hidden; border: 1px solid #e7ebed; border-radius: 11px; background: #fff; cursor: pointer; }
+    .ai-product-card img { width: 100%; height: 104px; object-fit: cover; background: #f2f4f5; }
+    .ai-product-copy { padding: 8px; }
+    .ai-product-card b { display: block; min-height: 29px; overflow: hidden; font-size: 10px; line-height: 1.4; }
+    .ai-product-card p { min-height: 29px; margin: 5px 0; color: #7a8489; font-size: 9px; line-height: 1.45; }
+    .ai-product-card strong { color: var(--red); font-size: 12px; }
+    .ai-poster-cta { position: relative; overflow: hidden; padding: 16px; color: #fff; background: linear-gradient(135deg, #182f3b, #155f69); }
+    .ai-poster-cta::after { content:"✦"; position:absolute; right:16px; top:4px; color:rgba(255,255,255,.09); font-size:82px; }
+    .ai-poster-cta h3 { position: relative; z-index: 1; margin: 0; font-size: 15px; }
+    .ai-poster-cta p { position: relative; z-index: 1; margin: 6px 0 12px; color: rgba(255,255,255,.72); font-size: 10px; line-height: 1.55; }
+    .ai-poster-cta button { position: relative; z-index: 1; min-height: 36px; border: 0; border-radius: 18px; padding: 0 14px; color: #155b66; background: #fff; font-size: 11px; font-weight: 800; }
+    .ai-poster-page { min-height: 100%; padding-bottom: 78px; background: #e9eef0; }
+    .ai-poster-stage { padding: 14px 25px 20px; }
+    .ai-poster-sheet { overflow: hidden; aspect-ratio: 3/4; border-radius: 5px; color: #17252a; background: #fff; box-shadow: 0 16px 38px rgba(24,44,51,.2); }
+    .ai-poster-top { position: relative; overflow: hidden; padding: 18px 17px 15px; color: #fff; background: linear-gradient(135deg, #164e60, #0c9488); }
+    .ai-poster-top::after { content:""; position:absolute; right:-24px; top:-34px; width:105px; height:105px; border: 1px solid rgba(255,255,255,.22); border-radius:50%; box-shadow:0 0 0 20px rgba(255,255,255,.055); }
+    .ai-poster-brand { font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+    .ai-poster-top h2 { position: relative; z-index: 1; margin: 13px 0 4px; font-size: 20px; }
+    .ai-poster-top p { position: relative; z-index: 1; margin: 0; color: rgba(255,255,255,.75); font-size: 8px; }
+    .ai-poster-tags { position: relative; z-index: 1; display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
+    .ai-poster-tags span { padding: 3px 6px; border-radius: 8px; background: rgba(255,255,255,.15); font-size: 7px; }
+    .ai-poster-body { display: grid; gap: 7px; padding: 10px 12px 8px; }
+    .ai-poster-category { padding: 8px; border: 1px solid #e8eded; border-radius: 8px; }
+    .ai-poster-category-head { display: flex; align-items: center; gap: 5px; }
+    .ai-poster-category-head i { font-size: 11px; font-style: normal; }
+    .ai-poster-category-head b { font-size: 9px; }
+    .ai-poster-category > p { margin: 4px 0 6px; color: #697378; font-size: 6px; line-height: 1.45; }
+    .ai-poster-products { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .ai-poster-product { display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 5px; align-items: center; padding: 4px; border-radius: 6px; background: #f5f7f7; }
+    .ai-poster-product img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+    .ai-poster-product b { display: block; overflow: hidden; font-size: 6px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .ai-poster-product strong { color: var(--red); font-size: 7px; }
+    .ai-poster-footnote { padding: 0 12px 8px; color: #9aa1a4; font-size: 5px; text-align: center; }
+    .ai-poster-actions { position: absolute; z-index: 35; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.98); border-top: 1px solid var(--line); }
+    .ai-poster-actions button { height: 43px; border: 1px solid #147f75; border-radius: 22px; color: #147f75; background: #fff; font-size: 12px; font-weight: 800; }
+    .ai-poster-actions button.primary { color: #fff; background: #147f75; }
+    @media (max-width: 820px) {
+      .demo-stage { display: block; padding: 0; }
+      .phone { width: 100%; height: 100vh; height: 100dvh; min-height: 0; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-stage">
+    <main class="phone" aria-label="林氏全链路产品演示">
+      <div id="app"></div>
+      <div id="toast" class="toast"></div>
+    </main>
+  </div>
+
+  <script>
+    /* 所有图片集中定义，后续可直接替换文件，无需调整页面组件。 */
+    const ASSETS = {
+      suiteModern: 'assets/suite-modern-living.png',
+      suiteCream: 'assets/suite-cream-living.png',
+      suiteOak: 'assets/suite-oak-bedroom.png',
+      aiResult: 'assets/ai-result-living.png',
+      p1: 'assets/product-01.png', p2: 'assets/product-02.png', p3: 'assets/product-03.png',
+      p4: 'assets/product-04.png', p5: 'assets/product-05.png', p6: 'assets/product-06.png',
+      p7: 'assets/product-07.png', p8: 'assets/product-08.png', p9: 'assets/product-09.png'
+    };
+
+    /* 与原版“林氏放我家-无实景图”保持一致，自定义项不进入导购套系筛选。 */
+    const SUITE_SPACE_OPTIONS = ['客厅','卧室','餐厅','书房','阳台'];
+    const SUITE_STYLE_OPTIONS = ['现代简约风','复古风','原木风','北欧风','中式风','奶油风','法式风'];
+    const SUITE_FILTER_OPTIONS = {
+      price:[['under5000','5000元以下'],['5000to8000','5000-8000元'],['over8000','8000元以上']],
+      material:[['皮艺','皮艺'],['布艺','布艺'],['实木','实木'],['胡桃木','胡桃木'],['浅木','浅木']],
+      count:[['2','2件'],['3','3件'],['4plus','4件及以上']]
+    };
+
+    const baseProducts = [
+      { id:'p1', name:'林氏家居现代简约头层牛皮三人位沙发', short:'头层牛皮三人位沙发', code:'PS682-A', category:'沙发', spec:'焦糖棕 · 282cm', price:4999, stock:12, image:ASSETS.p1, styles:['现代简约风','复古风'], spaces:['客厅'] },
+      { id:'p2', name:'林氏家居奶油风科技布艺云朵沙发', short:'奶油风云朵沙发', code:'BS376-A', category:'沙发', spec:'燕麦色 · 278cm', price:3599, stock:8, image:ASSETS.p2, styles:['奶油风','法式风'], spaces:['客厅'] },
+      { id:'p3', name:'林氏家居现代简约直排布艺沙发', short:'现代直排布艺沙发', code:'BS290-A', category:'沙发', spec:'浅灰色 · 260cm', price:2999, stock:16, image:ASSETS.p3, styles:['现代简约风','北欧风'], spaces:['客厅'] },
+      { id:'p4', name:'林氏家居胡桃色岩板落地茶几边几组合', short:'胡桃色岩板茶几组合', code:'US2L-A', category:'茶几', spec:'胡桃色+派克灰', price:1299, stock:21, image:ASSETS.p4, styles:['复古风','中式风','现代简约风'], spaces:['客厅'] },
+      { id:'p5', name:'林氏家居现代简约黑色圆形茶几', short:'黑色圆形茶几', code:'CJ213-A', category:'茶几', spec:'黑色 · 90cm', price:899, stock:25, image:ASSETS.p5, styles:['现代简约风','北欧风'], spaces:['客厅'] },
+      { id:'p6', name:'林氏家居奶油风圆形储物茶几', short:'奶油风储物茶几', code:'CJ315-A', category:'茶几', spec:'奶白色 · 80cm', price:1099, stock:9, image:ASSETS.p6, styles:['奶油风','法式风'], spaces:['客厅'] },
+      { id:'p7', name:'林氏家居原木色实木双人床', short:'原木色实木双人床', code:'UB3A-A', category:'床', spec:'原木色 · 1.8m', price:2854, stock:14, image:ASSETS.p7, styles:['原木风','中式风'], spaces:['卧室'] },
+      { id:'p8', name:'林氏家居奶油风软包高靠背双人床', short:'奶油风软包双人床', code:'BC360-A', category:'床', spec:'米白色 · 1.8m', price:4690, stock:3, image:ASSETS.p8, styles:['奶油风','法式风'], spaces:['卧室'] },
+      { id:'p9', name:'林氏家居原木色收纳双人床', short:'原木收纳双人床', code:'UB5A-A', category:'床', spec:'原木色 · 1.5m', price:3199, stock:7, image:ASSETS.p9, styles:['原木风','北欧风'], spaces:['卧室'] },
+      { id:'p10', name:'林氏家居悬浮床头柜双抽收纳柜', short:'双抽悬浮床头柜', code:'CT208-A', category:'床头柜', spec:'暖灰色 · 45cm', price:699, stock:18, image:ASSETS.p4, styles:['现代简约风','奶油风','法式风'], spaces:['卧室'] },
+      { id:'p11', name:'林氏家居六门模块化收纳衣柜', short:'模块化六门衣柜', code:'YG306-A', category:'衣柜', spec:'原木色 · 2.4m', price:3299, stock:6, image:ASSETS.p7, styles:['原木风','中式风','现代简约风'], spaces:['卧室'] },
+      { id:'p12', name:'林氏家居岩板伸缩餐桌', short:'岩板伸缩餐桌', code:'CZ518-A', category:'餐桌', spec:'米灰色 · 1.4m', price:2599, stock:11, image:ASSETS.p4, styles:['现代简约风','奶油风'], spaces:['餐厅'] },
+      { id:'p13', name:'林氏家居人体工学软包餐椅', short:'软包高靠背餐椅', code:'CY206-A', category:'餐椅', spec:'米白色 · 4把', price:1599, stock:22, image:ASSETS.p2, styles:['现代简约风','奶油风','法式风','北欧风'], spaces:['餐厅'] },
+      { id:'p14', name:'林氏家居多功能玻璃门餐边柜', short:'多功能餐边柜', code:'CBG88-A', category:'餐边柜', spec:'胡桃色 · 1.2m', price:1899, stock:10, image:ASSETS.p7, styles:['现代简约风','复古风','中式风','原木风'], spaces:['餐厅'] },
+      { id:'p15', name:'林氏家居升降学习办公书桌', short:'升降学习书桌', code:'SZ319-A', category:'书桌', spec:'原木色 · 1.2m', price:1699, stock:13, image:ASSETS.p4, styles:['现代简约风','原木风','北欧风'], spaces:['书房'] },
+      { id:'p16', name:'林氏家居开放格组合书柜', short:'开放格组合书柜', code:'SG220-A', category:'书柜', spec:'浅胡桃 · 1.6m', price:1999, stock:8, image:ASSETS.p7, styles:['现代简约风','复古风','中式风','原木风'], spaces:['书房'] },
+      { id:'p17', name:'林氏家居阳台休闲单椅', short:'包裹感休闲单椅', code:'XY108-A', category:'休闲椅', spec:'燕麦色 · 单人位', price:1299, stock:17, image:ASSETS.p2, styles:['现代简约风','奶油风','法式风','北欧风'], spaces:['阳台','客厅'] },
+      { id:'p18', name:'林氏家居轻巧移动边几', short:'轻巧移动边几', code:'BJ110-A', category:'边几', spec:'奶白色 · 45cm', price:599, stock:26, image:ASSETS.p6, styles:['现代简约风','奶油风','北欧风'], spaces:['阳台','客厅'] }
+    ];
+    const products = [...baseProducts,...SUITE_STYLE_OPTIONS.flatMap((style,styleIndex)=>SUITE_SPACE_OPTIONS.flatMap((space,spaceIndex)=>{
+      const category={客厅:'沙发',卧室:'床',餐厅:'餐桌',书房:'书桌',阳台:'休闲椅'}[space];
+      const image={客厅:ASSETS.p1,卧室:ASSETS.p8,餐厅:ASSETS.p4,书房:ASSETS.p7,阳台:ASSETS.p2}[space];
+      const suffix=['舒适款','收纳款','轻盈款'];
+      return suffix.map((name,i)=>({id:`mock-${styleIndex}-${spaceIndex}-${i}`,name:`林氏家居${style}${space}${category}${name}`,short:`${style.replace(/风$/,'')}${category}${name}`,code:`MK${styleIndex+1}${spaceIndex+1}${i+1}-A`,category,spec:`${['标准款','进阶款','小户型款'][i]}`,price:1599+styleIndex*180+spaceIndex*220+i*360,stock:8+i*5,image,styles:[style],spaces:[space]}));
+    }))];
+    const suites = (()=>{
+      const counts={客厅:5,卧室:5,餐厅:5,书房:1,阳台:1};
+      const combos={
+        客厅:[['p1','p4','p5'],['p2','p6','p18'],['p3','p5','p17'],['p1','p6','p18'],['p2','p4','p5']],
+        卧室:[['p7','p10','p11'],['p8','p10','p11'],['p9','p10','p11'],['p7','p10','p11'],['p8','p10','p11']],
+        餐厅:[['p12','p13','p14'],['p12','p13','p14'],['p12','p13','p14'],['p12','p13','p14'],['p12','p13','p14']],
+        书房:[['p15','p16']],
+        阳台:[['p17','p18']]
+      };
+      const suffixes={客厅:['舒享会客','小户型松弛','亲友欢聚','收纳友好','品质进阶'],卧室:['安心睡眠','柔软靠享','高效收纳','静谧休憩','舒压好眠'],餐厅:['自在团圆','小户型聚餐','轻松打理','亲友欢聚','餐储一体'],书房:['专注成长'],阳台:['自在休闲']};
+      const reason={客厅:'围绕坐得舒服、物品顺手收纳和来客有序三个核心需求组织，适合日常休闲与待客共用。',卧室:'优先解决睡眠支撑、床边随手收纳和衣物集中管理，让休息空间更安静有序。',餐厅:'兼顾日常用餐、亲友聚会和餐厨物品收纳，保持动线顺畅，也更容易清洁。',书房:'把学习办公、资料收纳与长期使用的舒适度一起考虑，减少后续重复添置。',阳台:'用轻量家具组合出可坐、可放、便于移动的休闲角，不挤占晾晒与通行动线。'};
+      const carePoints={客厅:['沙发承托舒适，兼顾日常休闲与待客。','茶几边几顺手收纳，减少客厅杂乱。'],卧室:['床体兼顾支撑与倚靠，提升睡眠舒适度。','床头柜与衣柜集中收纳，卧室更整洁。'],餐厅:['餐桌尺度兼顾日常用餐与亲友聚会。','餐椅舒适、餐边柜好收纳，餐后更易打理。'],书房:['书桌保留充足工作面，久坐使用更从容。','书柜按使用频率收纳，减少桌面干扰。'],阳台:['单椅坐感放松，保留晾晒与通行动线。','边几轻巧可移动，场景切换更灵活。']};
+      const benefitPoints=['色彩、材质与尺寸统一，整套更耐看。','套系价清晰，同类商品仍可按预算替换。'];
+      let index=1;
+      return SUITE_STYLE_OPTIONS.flatMap((style,styleIndex)=>SUITE_SPACE_OPTIONS.flatMap(space=>Array.from({length:counts[space]},(_,i)=>{
+        const productIds=combos[space][i]||combos[space][0];
+        const sum=productIds.reduce((v,id)=>v+(products.find(p=>p.id===id)?.price||0),0);
+        const material=['皮艺/胡桃木','布艺/浅木','实木/棉麻','岩板/金属','软包/原木'][(i+styleIndex)%5];
+        const image=space==='卧室'||space==='书房'?ASSETS.suiteOak:(style==='奶油风'||style==='法式风'?ASSETS.suiteCream:ASSETS.suiteModern);
+        return {id:`s${index++}`,name:`${style.replace(/风$/,'')}${space}${suffixes[space][i]}套系`,space,style,material,price:Math.round(sum*.92),image,productIds,reason:reason[space],carePoints:carePoints[space],benefitPoints};
+      }))); 
+    })();
+    const AI_CUSTOMERS = [
+      { id:'ai-c1', name:'林女士', initials:'林', meta:'广州 · 89㎡三居 · 近期到店', phone:'138****6128', tags:['家有婴儿','养猫','小户型'], insight:'需要同时照顾宝宝活动安全、宠物共居和有限空间的收纳效率。' },
+      { id:'ai-c2', name:'陈先生', initials:'陈', meta:'佛山 · 126㎡四居 · 父母同住', phone:'186****3095', tags:['父母同住','注重收纳','偏好原木风'], insight:'三代共居，优先考虑起居安全、充足收纳以及自然温润的空间氛围。' },
+      { id:'ai-c3', name:'周女士', initials:'周', meta:'深圳 · 105㎡三居 · 新婚家庭', phone:'159****8420', tags:['新婚家庭','经常聚会','养猫'], insight:'希望新家有氛围感，也能从容应对朋友聚会与宠物共同生活。' }
+    ];
+    const AI_RECOMMENDATIONS = {
+      'ai-c1':[
+        { id:'baby', icon:'👶', title:'母婴安心', tag:'命中：家有婴儿', reason:'优先选择圆润边角、柔软承托和随手收纳的家具，降低宝宝活动时的磕碰风险，也方便喂养用品快速取放。', items:[['p2','柔软包裹感，适合亲子陪伴与日常休息'],['p6','圆形边角搭配隐藏收纳，活动更安心']] },
+        { id:'cat', icon:'🐾', title:'宠物友好', tag:'命中：养猫', reason:'重点关注表面易清洁、结构稳定和可灵活移动，减少猫毛清理负担，也给宠物留出更自由的活动动线。', items:[['p3','直排造型利落，日常清洁维护更轻松'],['p18','轻巧可移动，方便调整人宠共享区域']] },
+        { id:'small', icon:'▦', title:'小户型收纳', tag:'命中：小户型', reason:'用带收纳、可移动和占地更小的单品提升空间利用率，让客厅与卧室在有限面积里保持通透有序。', items:[['p9','床下收纳扩容，减少额外柜体占地'],['p10','悬浮设计释放地面，双抽收纳更顺手']] }
+      ],
+      'ai-c2':[
+        { id:'senior', icon:'♡', title:'适老安心', tag:'命中：父母同住', reason:'优先考虑承托稳定、起坐省力和边角友好的单品，让父母在客厅、卧室和休闲区使用得更从容。', items:[['p1','坐深与承托兼顾，日常起坐更有支撑'],['p17','高包裹靠背适合长时间休息放松']] },
+        { id:'storage', icon:'▤', title:'高效收纳', tag:'命中：注重收纳', reason:'通过卧室、餐厅和书房的分区收纳，把不同家庭成员的物品各归其位，减少台面堆放与通道占用。', items:[['p11','六门模块组合，满足多人衣物分类'],['p14','餐储一体，常用餐厨物品集中管理']] },
+        { id:'wood', icon:'⌂', title:'原木舒缓', tag:'命中：偏好原木风', reason:'选择自然木色与简洁线条，让三代共居空间更温润耐看，同时便于跨房间形成统一的视觉语言。', items:[['p7','原木色实木床，营造安稳自然的睡眠感'],['p15','浅木工作面清爽，适配学习与居家办公']] }
+      ],
+      'ai-c3':[
+        { id:'newlywed', icon:'✦', title:'新婚氛围', tag:'命中：新婚家庭', reason:'用柔和色彩、软包触感和成套比例快速建立温馨的新家氛围，让客厅与卧室都更有整体感。', items:[['p2','奶油色与云朵造型提升空间柔和度'],['p8','高靠背软包床增强卧室包裹感']] },
+        { id:'party', icon:'♨', title:'聚会社交', tag:'命中：经常聚会', reason:'围绕多人舒适落座、灵活用餐和顺畅动线组织家具，日常两人使用不空，朋友到访也能轻松扩展。', items:[['p12','伸缩桌面兼顾日常与多人聚餐'],['p13','软包高靠背让长时间聚会更舒适']] },
+        { id:'cat', icon:'🐾', title:'宠物友好', tag:'命中：养猫', reason:'优先选择便于打理、可移动且不挤占宠物活动路线的家具，在保持氛围感的同时降低日常维护压力。', items:[['p3','简洁直排结构，清洁范围更明确'],['p18','边几可随场景移动，释放宠物活动空间']] }
+      ]
+    };
+    const defaultFreePlans = [
+      { id:'f-demo', name:'暖灰胡桃客厅自由搭配', space:'客厅', style:'现代简约', productIds:['p3','p4','p5'], price:5197, generated:true, image:ASSETS.aiResult, updated:'今天 10:26' }
+    ];
+
+    const app = document.querySelector('#app');
+    const toast = document.querySelector('#toast');
+    const state = {
+      route: { name:'products' },
+      history: [],
+      suiteStyle:'现代简约风',
+      suiteSpace:'客厅',
+      suiteFilter:{ price:'', material:'', count:'' },
+      draftSuiteFilter:{ price:'', material:'', count:'' },
+      suiteFilterOpen:false,
+      pickerSuiteId:'s1',
+      pickerPlanId:null,
+      pickerSelected:['p1','p4','p5'],
+      pickerCategory:'沙发',
+      pickerStyle:'现代简约风',
+      pickerSpace:'客厅',
+      pickerStyleOpen:false,
+      pickerFilterOpen:false,
+      pickerFilterSection:'category',
+      pickerExtraFilter:{ stock:'', activity:'', price:'', delivery:'', size:'', material:'' },
+      draftPickerCategory:'沙发',
+      draftPickerFilter:{ stock:'', activity:'', price:'', delivery:'', size:'', material:'' },
+      freePlans: loadPlans(),
+      currentFreeId:null,
+      productId:'p1',
+      productMatches:[],
+      productRecommendCategory:'',
+      productListSearch:'',
+      productListFilterOpen:false,
+      productListFilterSection:'category',
+      productListCategory:'',
+      productListFilter:{ stock:'', activity:'', price:'', delivery:'', size:'', material:'', style:'', space:'' },
+      draftProductListCategory:'',
+      draftProductListFilter:{ stock:'', activity:'', price:'', delivery:'', size:'', material:'', style:'', space:'' },
+      generatePlanId:null,
+      generateMode:'real',
+      generateScene:'fusion',
+      roomFileName:'',
+      roomObjectUrl:'',
+      linsyPickerTab:'suite',
+      linsyPickerSearch:'',
+      linsyPickerFilterOpen:false,
+      linsyPickerFilter:{ category:'all', style:'all', space:'all', function:'all', color:'all', material:'all', service:'all', sort:'recommended' },
+      linsyPickerDraftFilter:{ category:'all', style:'all', space:'all', function:'all', color:'all', material:'all', service:'all', sort:'recommended' },
+      linsyHistoryFilter:'',
+      linsySubmittedRecords:[],
+      selectedCandidate:0,
+      candidateVersion:0,
+      selectedEffectImage:ASSETS.aiResult,
+      aiCustomerId:'',
+      aiGeneratedCustomerId:'',
+      aiGenerating:false,
+      dialog:null
+    };
+
+    function loadPlans(){
+      try { return JSON.parse(localStorage.getItem('linsy-free-plans')) || structuredClone(defaultFreePlans); }
+      catch(e){ return structuredClone(defaultFreePlans); }
+    }
+    function savePlans(){ localStorage.setItem('linsy-free-plans', JSON.stringify(state.freePlans)); }
+    function money(v){ return `¥${Number(v).toLocaleString('zh-CN')}`; }
+    function product(id){ return products.find(x => x.id === id); }
+    function suite(id){ return suites.find(x => x.id === id); }
+    function plan(id){ return state.freePlans.find(x => x.id === id); }
+    function total(ids){ return ids.reduce((sum,id) => sum + (product(id)?.price || 0), 0); }
+    function showToast(text){ toast.textContent = text; toast.classList.add('show'); clearTimeout(showToast.t); showToast.t=setTimeout(()=>toast.classList.remove('show'),1900); }
+    function navigate(name, data={}, replace=false){
+      if(!replace) state.history.push(structuredClone(state.route));
+      state.route = { name, ...data };
+      render();
+      app.scrollTop = 0;
+    }
+    function goBack(){
+      state.route = state.history.pop() || {name:'products'};
+      render(); app.scrollTop = 0;
+    }
+    function primaryTabs(active){
+      const tabs=[['products','所有商品'],['suiteList','套系方案'],['display','摆场商品'],['package','套餐搭配']];
+      return `<div class="primary-tabs">${tabs.map(([id,name])=>`<button class="primary-tab ${active===id?'is-active':''}" data-primary="${id}">${name}</button>`).join('')}</div>`;
+    }
+    function bottomNav(active='products'){
+      return `<nav class="bottom-nav">
+        <button data-outside-demo="customer"><span class="nav-icon">♙</span><span>客户中心</span></button>
+        <button class="${active==='products'?'is-active':''}" data-route="products"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5V20h16V7.5H4Z"/><path d="M8 7.5v2.2a4 4 0 0 0 8 0V7.5"/></svg></span><span>商品</span></button>
+        <button data-outside-demo="cart"><span class="nav-icon">🛒</span><span>购物车</span></button>
+        <button data-outside-demo="mine"><span class="nav-icon">◎</span><span>我的</span></button>
+      </nav>`;
+    }
+    function pageHead(title, subtitle='', right=''){
+      return `<header class="page-head"><button class="back-btn" data-back>‹</button><div class="page-head-main"><h1>${title}</h1>${subtitle?`<small>${subtitle}</small>`:''}</div>${right}</header>`;
+    }
+    function productMini(id){
+      const p=product(id); if(!p) return '';
+      return `<div class="mini-product"><img src="${p.image}" alt="${p.short}"><div><b>${p.short}</b><small>${p.code} · ${p.spec}<br>库存 ${p.stock} 件</small></div><em>${money(p.price)}</em></div>`;
+    }
+
+    function filterArrowSvg(){ return `<svg class="filter-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>`; }
+    function funnelSvg(){ return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v7l-4-2v-5L3 5Z"/></svg>`; }
+    function productListMatches(p,category,filter){
+      const priceOk=!filter.price||(filter.price==='under2000'&&p.price<2000)||(filter.price==='2000to4000'&&p.price>=2000&&p.price<=4000)||(filter.price==='over4000'&&p.price>4000);
+      const activityOk=!filter.activity||(filter.activity==='discount'&&p.price<2000)||(filter.activity==='suite'&&suites.some(s=>s.productIds.includes(p.id)));
+      const deliveryOk=!filter.delivery||(filter.delivery==='7d'&&p.stock>=10)||(filter.delivery==='15d'&&p.stock>=5)||(filter.delivery==='preorder'&&p.stock<5);
+      const materialText=`${p.name}${p.spec}`;
+      const materialRule={皮艺:/皮/,布艺:/布|科技布/,实木:/实木|原木/,岩板:/岩板/};
+      const materialOk=!filter.material||materialRule[filter.material]?.test(materialText);
+      const small=['茶几','床头柜','餐椅','边几','休闲椅'],large=['沙发','床','衣柜'];
+      const sizeOk=!filter.size||(filter.size==='small'&&small.includes(p.category))||(filter.size==='large'&&large.includes(p.category))||(filter.size==='medium'&&!small.includes(p.category)&&!large.includes(p.category));
+      const styleOk=!filter.style||p.styles?.includes(filter.style);
+      const spaceOk=!filter.space||p.spaces?.includes(filter.space);
+      return (!category||p.category===category)&&(!filter.stock||p.stock>0)&&priceOk&&activityOk&&deliveryOk&&materialOk&&sizeOk&&styleOk&&spaceOk;
+    }
+    function productListFilterDrawer(resultCount){
+      const nav=[['category','品类'],['style','风格'],['space','空间'],['stock','货品'],['activity','活动'],['price','价格'],['delivery','货期'],['size','尺寸'],['material','材质']];
+      const categoryGroups=[['全部品类',['']],['沙发类',['沙发']],['床类',['床','床头柜']],['桌类',['茶几','餐桌','书桌','边几']],['柜类',['衣柜','餐边柜','书柜']],['坐具类',['餐椅','休闲椅']]];
+      const optionMap={style:[['','全部'],...SUITE_STYLE_OPTIONS.map(v=>[v,v])],space:[['','全部'],...SUITE_SPACE_OPTIONS.map(v=>[v,v])],stock:[['inStock','仅看有货']],activity:[['suite','套系同款'],['discount','优惠商品']],price:[['under2000','2000元以下'],['2000to4000','2000-4000元'],['over4000','4000元以上']],delivery:[['7d','7天内'],['15d','15天内'],['preorder','预售']],size:[['small','小型'],['medium','中型'],['large','大型']],material:[['皮艺','皮艺'],['布艺','布艺'],['实木','实木'],['岩板','岩板']]};
+      const key=state.productListFilterSection;
+      const categoryContent=categoryGroups.map(([title,items])=>`<section class="picker-filter-group"><h3>${title}</h3><div class="picker-filter-grid">${items.map(v=>`<button class="picker-drawer-chip ${state.draftProductListCategory===v?'is-active':''}" data-list-drawer-category="${v}">${v||'全部'}</button>`).join('')}</div></section>`).join('');
+      const normalContent=key==='category'?'':`<section class="picker-filter-group"><h3>${nav.find(v=>v[0]===key)?.[1]||'筛选'}</h3><div class="picker-filter-grid">${(optionMap[key]||[]).map(([id,name])=>`<button class="picker-drawer-chip ${state.draftProductListFilter[key]===id?'is-active':''}" data-list-drawer-filter="${key}" data-list-drawer-value="${id}">${name}</button>`).join('')}</div></section>`;
+      return `<div class="picker-filter-overlay" data-list-filter-overlay><aside class="picker-filter-drawer" role="dialog" aria-label="商品筛选"><header class="picker-filter-head"><h2>更多筛选</h2><button class="filter-close" data-list-filter-close>×</button></header><div class="picker-filter-body"><nav class="picker-filter-nav">${nav.map(([id,name])=>`<button class="${key===id?'is-active':''}" data-list-filter-nav="${id}">${name}</button>`).join('')}</nav><main class="picker-filter-content">${key==='category'?categoryContent:normalContent}</main></div><footer class="picker-filter-actions"><button data-list-filter-reset>重置</button><button class="primary" data-list-filter-confirm>确定（${resultCount}件）</button></footer></aside></div>`;
+    }
+
+    function renderProducts(){
+      const query=state.productListSearch.trim().toLowerCase();
+      const filteredProducts=products.filter(p=>productListMatches(p,state.productListCategory,state.productListFilter)&&(!query||`${p.name}${p.code}${p.category}`.toLowerCase().includes(query)));
+      const draftCount=products.filter(p=>productListMatches(p,state.draftProductListCategory,state.draftProductListFilter)&&(!query||`${p.name}${p.code}${p.category}`.toLowerCase().includes(query))).length;
+      const activeMore=state.productListCategory||state.productListFilter.price||state.productListFilter.material||state.productListFilter.style||state.productListFilter.space;
+      app.innerHTML = `<section class="page">${primaryTabs('products')}
+        <div class="search-zone"><div class="search-line"><input class="search-box" value="${state.productListSearch}" placeholder="请输入型号/关键词搜索" data-list-search><button class="view-icon" data-list-filter-open aria-label="筛选">${funnelSvg()}</button></div>
+          <div class="sort-row"><button class="is-active">综合</button><button>推荐</button><button>销量</button><button>新品</button><button>价格 ↕</button></div>
+          <div class="filter-row">${[['货品','stock',state.productListFilter.stock],['活动','activity',state.productListFilter.activity],['货期','delivery',state.productListFilter.delivery],['尺寸','size',state.productListFilter.size],['更多','category',activeMore]].map(([name,key,on])=>`<button class="filter-chip ${on?'is-active':''}" data-list-filter-section-open="${key}"><span>${name}</span>${filterArrowSvg()}</button>`).join('')}</div>
+        </div>
+        <div class="product-list">${filteredProducts.length?filteredProducts.slice(0,20).map(p=>`<article class="product-row" data-product="${p.id}"><img class="product-thumb" src="${p.image}" alt="${p.short}"><div class="product-copy"><h3>${p.name}</h3><div class="product-meta">名称：${p.code}　｜　编码：LS${p.code.replace('-','')}</div><div class="product-meta">规格：${p.spec}</div><div class="price">${money(p.price)}</div></div><button class="cart-add" data-add-cart="${p.id}">🛒</button></article>`).join(''):`<div class="static-state"><div><b>暂无匹配商品</b><span>可调整关键词或筛选条件</span></div></div>`}</div><button class="ai-recommend-fab" data-ai-recommend-entry><i>✦</i><span>AI推荐</span></button>${bottomNav('products')}${state.productListFilterOpen?productListFilterDrawer(draftCount):''}</section>`;
+      bindBusinessCommon();
+      app.querySelector('[data-ai-recommend-entry]').onclick=()=>navigate('aiRecommendation');
+      app.querySelectorAll('[data-product]').forEach(n=>n.addEventListener('click',e=>{ if(e.target.closest('[data-add-cart]')) return; state.productId=n.dataset.product; state.productMatches=[]; state.productRecommendCategory=''; navigate('productDetail',{id:n.dataset.product}); }));
+      app.querySelectorAll('[data-add-cart]').forEach(n=>n.addEventListener('click',e=>{e.stopPropagation();showToast('已加入购物车');}));
+      app.querySelector('[data-list-search]').onchange=e=>{state.productListSearch=e.target.value;renderProducts();};
+      const openListFilter=section=>{state.productListFilterSection=section||'category';state.draftProductListCategory=state.productListCategory;state.draftProductListFilter={...state.productListFilter};state.productListFilterOpen=true;renderProducts();};
+      app.querySelector('[data-list-filter-open]').onclick=()=>openListFilter('category');
+      app.querySelectorAll('[data-list-filter-section-open]').forEach(n=>n.onclick=()=>openListFilter(n.dataset.listFilterSectionOpen));
+      app.querySelectorAll('[data-list-filter-nav]').forEach(n=>n.onclick=()=>{state.productListFilterSection=n.dataset.listFilterNav;renderProducts();});
+      app.querySelectorAll('[data-list-drawer-category]').forEach(n=>n.onclick=()=>{state.draftProductListCategory=n.dataset.listDrawerCategory;renderProducts();});
+      app.querySelectorAll('[data-list-drawer-filter]').forEach(n=>n.onclick=()=>{const k=n.dataset.listDrawerFilter,v=n.dataset.listDrawerValue;state.draftProductListFilter[k]=state.draftProductListFilter[k]===v?'':v;renderProducts();});
+      app.querySelector('[data-list-filter-reset]')?.addEventListener('click',()=>{state.draftProductListCategory='';state.draftProductListFilter={stock:'',activity:'',price:'',delivery:'',size:'',material:'',style:'',space:''};renderProducts();});
+      app.querySelector('[data-list-filter-confirm]')?.addEventListener('click',()=>{state.productListCategory=state.draftProductListCategory;state.productListFilter={...state.draftProductListFilter};state.productListFilterOpen=false;renderProducts();});
+      app.querySelector('[data-list-filter-close]')?.addEventListener('click',()=>{state.productListFilterOpen=false;renderProducts();});
+      app.querySelector('[data-list-filter-overlay]')?.addEventListener('click',e=>{if(e.target===e.currentTarget){state.productListFilterOpen=false;renderProducts();}});
+    }
+
+    function suiteMatchesFilter(s, filter){
+      const priceOk=!filter.price || (filter.price==='under5000'&&s.price<5000) || (filter.price==='5000to8000'&&s.price>=5000&&s.price<=8000) || (filter.price==='over8000'&&s.price>8000);
+      const materialOk=!filter.material || s.material.includes(filter.material);
+      const count=s.productIds.length;
+      const countOk=!filter.count || (filter.count==='2'&&count===2) || (filter.count==='3'&&count===3) || (filter.count==='4plus'&&count>=4);
+      return priceOk&&materialOk&&countOk;
+    }
+    function suiteFilterDrawer(resultCount){
+      const section=(title,kind)=>`<section class="filter-section"><h3>${title}</h3><div class="filter-options">${SUITE_FILTER_OPTIONS[kind].map(([id,name])=>`<button class="drawer-chip ${state.draftSuiteFilter[kind]===id?'is-active':''}" data-filter-kind="${kind}" data-filter-value="${id}">${name}</button>`).join('')}</div></section>`;
+      return `<div class="filter-overlay" data-filter-overlay><aside class="filter-drawer" role="dialog" aria-label="套系筛选"><div class="filter-drawer-head"><h2>筛选</h2><button class="filter-close" data-filter-close aria-label="关闭">×</button></div>${section('套系价格','price')}${section('主要材质','material')}${section('商品件数','count')}</aside><div class="filter-drawer-actions"><button data-filter-reset>重置</button><button data-filter-confirm>确定（${resultCount}个套系）</button></div></div>`;
+    }
+    function renderSuiteList(){
+      const baseSuites=suites.filter(s=>s.style===state.suiteStyle&&s.space===state.suiteSpace);
+      const filtered=baseSuites.filter(s=>suiteMatchesFilter(s,state.suiteFilter));
+      const draftCount=baseSuites.filter(s=>suiteMatchesFilter(s,state.draftSuiteFilter)).length;
+      const activeFilterCount=Object.values(state.suiteFilter).filter(Boolean).length;
+      app.innerHTML=`<section class="page">${primaryTabs('suiteList')}
+        <div class="suite-catalog">
+          <aside class="style-sidebar">${SUITE_STYLE_OPTIONS.map(v=>`<button class="style-option ${state.suiteStyle===v?'is-active':''}" data-style="${v}">${v}</button>`).join('')}</aside>
+          <main class="suite-main">
+            <div class="space-zone"><div class="space-scroll">${SUITE_SPACE_OPTIONS.map(v=>`<button class="space-option ${state.suiteSpace===v?'is-active':''}" data-space="${v}">${v}</button>`).join('')}</div><button class="suite-filter-trigger ${activeFilterCount?'has-filter':''}" data-filter-open>筛选<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>${activeFilterCount?'<span class="filter-dot"></span>':''}</button></div>
+            <div class="suite-list">${filtered.length?filtered.map(s=>`<article class="suite-card" data-suite="${s.id}"><img src="${s.image}" alt="${s.name}"><div class="suite-card-body"><div class="suite-title-line"><h3>${s.name}</h3></div><div class="suite-meta">${s.space} · ${s.style}　｜　${s.productIds.length}件商品</div><div class="suite-foot"><div class="suite-price"><strong>${money(s.price)}</strong><span>套系价</span></div><button class="card-enter">查看套系</button></div></div></article>`).join(''):`<div class="static-state"><div><i>⌕</i><b>暂无匹配套系</b><span>换个风格、空间或筛选条件试试</span></div></div>`}</div>
+          </main>
+        </div>
+        <button class="record-fab" data-records>套系搭配记录</button>${bottomNav('products')}${state.suiteFilterOpen?suiteFilterDrawer(draftCount):''}</section>`;
+      bindBusinessCommon();
+      app.querySelectorAll('[data-style]').forEach(n=>n.onclick=()=>{state.suiteStyle=n.dataset.style;renderSuiteList();});
+      app.querySelectorAll('[data-space]').forEach(n=>n.onclick=()=>{state.suiteSpace=n.dataset.space;renderSuiteList();});
+      app.querySelectorAll('[data-suite]').forEach(n=>n.onclick=()=>navigate('suiteDetail',{id:n.dataset.suite}));
+      app.querySelector('[data-records]').onclick=()=>navigate('records');
+      app.querySelector('[data-filter-open]').onclick=()=>{state.draftSuiteFilter={...state.suiteFilter};state.suiteFilterOpen=true;renderSuiteList();};
+      app.querySelectorAll('[data-filter-kind]').forEach(n=>n.onclick=()=>{const k=n.dataset.filterKind,v=n.dataset.filterValue;state.draftSuiteFilter[k]=state.draftSuiteFilter[k]===v?'':v;renderSuiteList();});
+      app.querySelector('[data-filter-reset]')?.addEventListener('click',()=>{state.draftSuiteFilter={price:'',material:'',count:''};renderSuiteList();});
+      app.querySelector('[data-filter-confirm]')?.addEventListener('click',()=>{state.suiteFilter={...state.draftSuiteFilter};state.suiteFilterOpen=false;renderSuiteList();});
+      app.querySelector('[data-filter-close]')?.addEventListener('click',()=>{state.suiteFilterOpen=false;renderSuiteList();});
+      app.querySelector('[data-filter-overlay]')?.addEventListener('click',e=>{if(e.target===e.currentTarget){state.suiteFilterOpen=false;renderSuiteList();}});
+    }
+
+    function renderSuiteDetail(id){
+      const s=suite(id)||suites[0];
+      app.innerHTML=`<section class="page">${pageHead(s.name)}
+        <div class="hero"><img src="${s.image}" alt="${s.name}"><button class="hero-tool effect" data-effect>◇ 放我家效果</button><button class="hero-tool share" data-share>↗ 分享</button></div>
+        <article class="detail-card"><h2>${s.name}</h2><div class="tag-row"><span class="tag brand">${s.space}</span><span class="tag brand">${s.style}</span><span class="tag">${s.material}</span></div><p>${s.reason}</p><div class="detail-price"><strong>${money(s.price)}</strong><span>商品价格与库存以实际下单为准</span></div></article>
+        <article class="detail-card"><div class="section-title"><h3>套系商品</h3></div>${s.productIds.map(productMini).join('')}</article>
+        <article class="detail-card"><div class="section-title"><h3>为您这样搭配</h3></div><div class="care-copy"><div><strong>从您的使用需求出发</strong><ul class="care-list">${s.carePoints.map(v=>`<li>${v}</li>`).join('')}</ul></div><div><strong>整套选择的好处</strong><ul class="care-list">${s.benefitPoints.map(v=>`<li>${v}</li>`).join('')}</ul></div></div></article>
+        <div class="detail-actions suite-detail-actions"><button class="action-btn" data-adjust>调整商品</button><button class="action-btn primary" data-cart-suite>整套加购</button></div></section>`;
+      bindBack();
+      app.querySelector('[data-share]').onclick=()=>navigate('suiteShare',{id:s.id});
+      app.querySelector('[data-cart-suite]').onclick=()=>showToast('已加入购物车');
+      app.querySelector('[data-adjust]').onclick=()=>openPickerForSuite(s.id);
+      app.querySelector('[data-effect]').onclick=()=>{ state.generatePlanId=null; state.pickerSelected=[...s.productIds]; state.generateScene=state.pickerSelected.length>1?'fusion':'replace'; navigate('linsyHome',{tab:'generate',source:'suite',suiteId:s.id}); };
+    }
+
+    function renderSuiteShare(id){
+      const s=suite(id)||suites[0];
+      app.innerHTML=`<section class="page no-bottom"><header class="share-topbar"><button class="back-btn" data-back>‹</button><h1>分享长图</h1></header><main class="share-page"><article class="share-poster"><div class="share-poster-hero"><img src="${s.image}" alt="${s.name}"></div><div class="share-poster-title"><h2>${s.name}</h2><p>${s.space} · ${s.style} · ${money(s.price)}</p></div><section class="share-poster-block"><h3>为什么推荐这套</h3><p>${s.reason}</p></section><section class="share-poster-block"><h3>商品清单</h3>${s.productIds.map(productMini).join('')}</section><section class="share-poster-block"><h3>价格说明</h3><p>价格为预估价，实际以下单为准。</p></section></article></main><footer class="share-channel-actions">${[['download','下载图片','↓'],['wechat','微信','微'],['wecom','企微','企'],['qq','QQ','Q'],['rednote','小红书','书']].map(([id,name,icon])=>`<button class="share-channel" data-share-channel="${id}"><i>${icon}</i><span>${name}</span></button>`).join('')}</footer></section>`;
+      bindBack();
+      app.querySelectorAll('[data-share-channel]').forEach(n=>n.onclick=()=>showToast(n.dataset.shareChannel==='download'?'图片已模拟下载':`${n.textContent.trim()}仅作渠道展示`));
+    }
+
+    function openPickerForSuite(id){
+      const s=suite(id); state.pickerSuiteId=id; state.pickerPlanId=null;
+      state.pickerSelected=[...s.productIds];
+      state.pickerCategory=product(s.productIds[0])?.category||'';
+      state.pickerStyle=s.style;
+      state.pickerSpace=s.space;
+      state.pickerStyleOpen=false; state.pickerFilterOpen=false;
+      state.pickerExtraFilter={stock:'',activity:'',price:'',delivery:'',size:'',material:''};
+      navigate('picker',{source:'suite',id});
+    }
+    function openPickerForPlan(id){
+      const f=plan(id); state.pickerPlanId=id; state.pickerSuiteId=null; state.pickerSelected=[...f.productIds];
+      state.pickerCategory=product(f.productIds[0])?.category||'';
+      state.pickerStyle=SUITE_STYLE_OPTIONS.includes(f.style)?f.style:(SUITE_STYLE_OPTIONS.includes(`${f.style}风`)?`${f.style}风`:SUITE_STYLE_OPTIONS[0]);
+      state.pickerSpace=SUITE_SPACE_OPTIONS.includes(f.space)?f.space:SUITE_SPACE_OPTIONS[0];
+      state.pickerStyleOpen=false; state.pickerFilterOpen=false;
+      state.pickerExtraFilter={stock:'',activity:'',price:'',delivery:'',size:'',material:''};
+      navigate('picker',{source:'plan',id});
+    }
+    function pickerProductMatches(p,category,filter,source){
+      const priceOk=!filter.price||(filter.price==='under2000'&&p.price<2000)||(filter.price==='2000to4000'&&p.price>=2000&&p.price<=4000)||(filter.price==='over4000'&&p.price>4000);
+      const activityOk=!filter.activity||(filter.activity==='suite'&&source?.productIds?.includes(p.id))||(filter.activity==='discount'&&p.price<2000);
+      const deliveryOk=!filter.delivery||(filter.delivery==='7d'&&p.stock>=10)||(filter.delivery==='15d'&&p.stock>=5)||(filter.delivery==='preorder'&&p.stock<5);
+      const materialText=`${p.name}${p.spec}`;
+      const materialRule={皮艺:/皮/,布艺:/布|科技布/,实木:/实木|原木/,岩板:/岩板/};
+      const materialOk=!filter.material||(materialRule[filter.material]?.test(materialText));
+      const small=['茶几','床头柜','餐椅','边几'],large=['沙发','床','衣柜'];
+      const sizeOk=!filter.size||(filter.size==='small'&&small.includes(p.category))||(filter.size==='large'&&large.includes(p.category))||(filter.size==='medium'&&!small.includes(p.category)&&!large.includes(p.category));
+      return (!category||p.category===category)&&p.styles.includes(state.pickerStyle)&&p.spaces.includes(state.pickerSpace)&&(!filter.stock||p.stock>0)&&priceOk&&activityOk&&deliveryOk&&materialOk&&sizeOk;
+    }
+    function pickerFilterDrawer(resultCount){
+      const nav=[['category','品类'],['stock','货品'],['activity','活动'],['price','价格'],['delivery','货期'],['size','尺寸'],['material','材质']];
+      const categoryGroups=[['全部品类',['']],['沙发类',['沙发']],['床类',['床','床头柜']],['桌类',['茶几','餐桌','书桌','边几']],['柜类',['衣柜','餐边柜','书柜']],['坐具类',['餐椅','休闲椅']]];
+      const optionMap={stock:[['inStock','仅看有货']],activity:[['suite','原套系同款'],['discount','优惠商品']],price:[['under2000','2000元以下'],['2000to4000','2000-4000元'],['over4000','4000元以上']],delivery:[['7d','7天内'],['15d','15天内'],['preorder','预售']],size:[['small','小型'],['medium','中型'],['large','大型']],material:[['皮艺','皮艺'],['布艺','布艺'],['实木','实木'],['岩板','岩板']]};
+      const categoryContent=categoryGroups.map(([title,items])=>`<section class="picker-filter-group"><h3>${title}</h3><div class="picker-filter-grid">${items.map(v=>`<button class="picker-drawer-chip ${state.draftPickerCategory===v?'is-active':''}" data-picker-drawer-category="${v}">${v||'全部'}</button>`).join('')}</div></section>`).join('');
+      const key=state.pickerFilterSection;
+      const normalContent=key==='category'?'':`<section class="picker-filter-group"><h3>${nav.find(v=>v[0]===key)?.[1]||'筛选'}</h3><div class="picker-filter-grid">${(optionMap[key]||[]).map(([id,name])=>`<button class="picker-drawer-chip ${state.draftPickerFilter[key]===id?'is-active':''}" data-picker-drawer-filter="${key}" data-picker-drawer-value="${id}">${name}</button>`).join('')}</div></section>`;
+      return `<div class="picker-filter-overlay" data-picker-filter-overlay><aside class="picker-filter-drawer" role="dialog" aria-label="商品筛选"><header class="picker-filter-head"><h2>更多筛选</h2><button class="filter-close" data-picker-filter-close>×</button></header><div class="picker-filter-body"><nav class="picker-filter-nav">${nav.map(([id,name])=>`<button class="${key===id?'is-active':''}" data-picker-filter-section="${id}">${name}</button>`).join('')}</nav><main class="picker-filter-content">${key==='category'?categoryContent:normalContent}</main></div><footer class="picker-filter-actions"><button data-picker-filter-reset>重置</button><button class="primary" data-picker-filter-confirm>确定（${resultCount}件）</button></footer></aside></div>`;
+    }
+    function renderPicker(){
+      const amount=total(state.pickerSelected);
+      const source=state.pickerSuiteId?suite(state.pickerSuiteId):plan(state.pickerPlanId);
+      const filteredProducts=products.filter(p=>pickerProductMatches(p,state.pickerCategory,state.pickerExtraFilter,source));
+      const draftCount=products.filter(p=>pickerProductMatches(p,state.draftPickerCategory,state.draftPickerFilter,source)).length;
+      const filterCount=(state.pickerCategory?1:0)+Object.values(state.pickerExtraFilter).filter(Boolean).length;
+      app.innerHTML=`<section class="page no-bottom">${pageHead('商品列表')}
+        <div class="selected-dock"><div class="selected-strip">${state.pickerSelected.map(id=>{const p=product(id);return `<button class="selected-tile" data-remove-selected="${id}" title="移除${p.short}"><img src="${p.image}" alt="${p.short}"><span>${p.category}</span><span class="selected-remove">×</span></button>`}).join('')}</div><div class="selected-count">共 <b>${state.pickerSelected.length}</b> 件商品</div></div>
+        <div class="picker-primary-filter"><div class="style-select-wrap"><button class="style-select-button" data-picker-style-toggle>${state.pickerStyle}<span class="select-chevron">⌄</span></button>${state.pickerStyleOpen?`<div class="style-dropdown">${SUITE_STYLE_OPTIONS.map(v=>`<button class="${state.pickerStyle===v?'is-active':''}" data-picker-style-option="${v}">${v}</button>`).join('')}</div>`:''}</div><div class="picker-space-scroll">${SUITE_SPACE_OPTIONS.map(v=>`<button class="picker-space-option ${state.pickerSpace===v?'is-active':''}" data-picker-space-option="${v}">${v}</button>`).join('')}</div></div>
+        <div class="picker-tools"><input class="search-box" placeholder="搜索型号/名称"><button class="picker-more-filter" data-picker-filter-open>筛选<svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>${filterCount?'<span class="filter-dot"></span>':''}</button></div>
+        <div class="picker-product-list">${filteredProducts.length?filteredProducts.map(p=>{const selected=state.pickerSelected.includes(p.id);const tags=[];if(p.category===state.pickerCategory)tags.push('同类替代');if(source?.style&&p.styles.includes(source.style))tags.push('原方案风格');if(source?.space&&p.spaces.includes(source.space))tags.push(`适用${source.space}`);return `<article class="picker-item ${selected?'is-selected':''}" data-pick="${p.id}"><img src="${p.image}" alt="${p.short}"><div><h3>${p.short}</h3><p>${p.code} · ${p.spec}<br>库存 ${p.stock} 件　${money(p.price)}</p><div class="picker-match-tags">${tags.map(t=>`<span>${t}</span>`).join('')}</div></div><span class="picker-check">${selected?'✓':''}</span></article>`}).join(''):`<div class="static-state"><div><i>⌕</i><b>暂无匹配商品</b><span>切换风格、空间或重置筛选后再试试</span></div></div>`}</div>
+        <div class="confirm-bar"><div class="confirm-info"><b>方案合计</b><span>${money(amount)}</span></div><button class="confirm-main" data-create-free>${state.pickerPlanId?'保存方案':'生成自由搭配方案'}</button></div>${state.pickerFilterOpen?pickerFilterDrawer(draftCount):''}</section>`;
+      bindBack();
+      app.querySelector('[data-picker-style-toggle]').onclick=()=>{state.pickerStyleOpen=!state.pickerStyleOpen;renderPicker();};
+      app.querySelectorAll('[data-picker-style-option]').forEach(n=>n.onclick=()=>{state.pickerStyle=n.dataset.pickerStyleOption;state.pickerStyleOpen=false;renderPicker();});
+      app.querySelectorAll('[data-picker-space-option]').forEach(n=>n.onclick=()=>{state.pickerSpace=n.dataset.pickerSpaceOption;state.pickerStyleOpen=false;renderPicker();});
+      app.querySelector('[data-picker-filter-open]').onclick=()=>{state.draftPickerCategory=state.pickerCategory;state.draftPickerFilter={...state.pickerExtraFilter};state.pickerFilterSection='category';state.pickerStyleOpen=false;state.pickerFilterOpen=true;renderPicker();};
+      app.querySelectorAll('[data-picker-filter-section]').forEach(n=>n.onclick=()=>{state.pickerFilterSection=n.dataset.pickerFilterSection;renderPicker();});
+      app.querySelectorAll('[data-picker-drawer-category]').forEach(n=>n.onclick=()=>{state.draftPickerCategory=n.dataset.pickerDrawerCategory;renderPicker();});
+      app.querySelectorAll('[data-picker-drawer-filter]').forEach(n=>n.onclick=()=>{const k=n.dataset.pickerDrawerFilter,v=n.dataset.pickerDrawerValue;state.draftPickerFilter[k]=state.draftPickerFilter[k]===v?'':v;renderPicker();});
+      app.querySelector('[data-picker-filter-reset]')?.addEventListener('click',()=>{state.draftPickerCategory='';state.draftPickerFilter={stock:'',activity:'',price:'',delivery:'',size:'',material:''};renderPicker();});
+      app.querySelector('[data-picker-filter-confirm]')?.addEventListener('click',()=>{state.pickerCategory=state.draftPickerCategory;state.pickerExtraFilter={...state.draftPickerFilter};state.pickerFilterOpen=false;renderPicker();});
+      app.querySelector('[data-picker-filter-close]')?.addEventListener('click',()=>{state.pickerFilterOpen=false;renderPicker();});
+      app.querySelector('[data-picker-filter-overlay]')?.addEventListener('click',e=>{if(e.target===e.currentTarget){state.pickerFilterOpen=false;renderPicker();}});
+      app.querySelectorAll('[data-remove-selected]').forEach(n=>n.onclick=e=>{e.stopPropagation();state.pickerSelected=state.pickerSelected.filter(x=>x!==n.dataset.removeSelected);renderPicker();});
+      app.querySelectorAll('[data-pick]').forEach(n=>n.onclick=()=>{const id=n.dataset.pick;if(state.pickerSelected.includes(id))state.pickerSelected=state.pickerSelected.filter(x=>x!==id);else state.pickerSelected.push(id);renderPicker();});
+      app.querySelector('[data-create-free]').onclick=createOrUpdateFreePlan;
+    }
+    function createOrUpdateFreePlan(){
+      if(!state.pickerSelected.length){showToast('请至少选择1件商品');return;}
+      const source=state.pickerSuiteId?suite(state.pickerSuiteId):plan(state.pickerPlanId);
+      const nextStyle=state.pickerStyle||source?.style||'未限定风格';
+      const nextSpace=state.pickerSpace||source?.space||'未限定空间';
+      if(state.pickerPlanId){
+        const f=plan(state.pickerPlanId); f.productIds=[...state.pickerSelected]; f.price=total(f.productIds); f.style=nextStyle; f.space=nextSpace; f.generated=false; f.image=null; f.updated='刚刚'; state.currentFreeId=f.id;
+      } else {
+        const id='f-'+Date.now(); state.freePlans.unshift({id,name:`${nextStyle}${nextSpace}自由搭配`,space:nextSpace,style:nextStyle,productIds:[...state.pickerSelected],price:total(state.pickerSelected),generated:false,image:null,updated:'刚刚'}); state.currentFreeId=id;
+      }
+      savePlans(); navigate('freeDetail',{id:state.currentFreeId}); showToast('已生成新的自由搭配方案');
+    }
+
+    function renderFreeDetail(id){
+      const f=plan(id)||state.freePlans[0]; state.currentFreeId=f.id;
+      app.innerHTML=`<section class="page"><header class="page-head"><button class="back-btn" data-back>‹</button><div class="page-head-main"><div class="editable-page-title"><h1>${f.name}</h1><button class="title-edit-btn" data-rename-plan aria-label="修改方案名称">✎</button></div></div></header>
+        <div class="hero">${f.generated?`<img src="${f.image}" alt="${f.name}">`:`<div class="ai-placeholder" data-open-linsy><div><div class="spark">✦</div><b>AI生成空间效果</b><span>当前方案尚未生成效果图，点击开始制作</span></div></div>`}<button class="hero-tool effect" data-open-linsy>◇ 放我家效果</button><button class="hero-tool share" data-share-free>↗ 分享</button></div>
+        <article class="detail-card"><h2>${f.name}</h2><div class="tag-row"><span class="tag">${f.space}</span><span class="tag">${f.style}</span></div><div class="detail-price"><strong>${money(f.price)}</strong></div></article>
+        <article class="detail-card"><div class="section-title"><h3>方案商品</h3><span>${f.productIds.length}件</span></div>${f.productIds.map(productMini).join('')}</article>
+        <div class="detail-actions suite-detail-actions"><button class="action-btn" data-adjust-free>调整商品</button><button class="action-btn primary" data-cart-free>整套加购</button></div></section>`;
+      bindBack();
+      app.querySelector('[data-rename-plan]').onclick=()=>showRenameDialog(f);
+      app.querySelectorAll('[data-open-linsy]').forEach(n=>n.onclick=()=>{state.generatePlanId=f.id;state.pickerSelected=[...f.productIds];state.generateScene=state.pickerSelected.length>1?'fusion':'replace';navigate('linsyHome',{tab:'generate',planId:f.id});});
+      app.querySelector('[data-share-free]').onclick=()=>f.generated?showToast('分享卡片已准备好'):showToast('请先生成AI效果图');
+      app.querySelector('[data-adjust-free]').onclick=()=>openPickerForPlan(f.id);
+      app.querySelector('[data-cart-free]').onclick=()=>showToast('已加入购物车');
+    }
+
+    function showRenameDialog(f){
+      const mask=document.createElement('div');
+      mask.className='dialog-mask';
+      mask.innerHTML=`<div class="dialog" role="dialog" aria-label="修改方案名称"><h3>修改方案名称</h3><p>名称将用于套系搭配记录和后续分享。</p><input class="rename-input" maxlength="24"><button class="primary" data-rename-confirm>保存名称</button><button class="secondary" data-rename-cancel>取消</button></div>`;
+      app.querySelector('.page').appendChild(mask);
+      const input=mask.querySelector('.rename-input'); input.value=f.name; input.focus(); input.select();
+      mask.querySelector('[data-rename-cancel]').onclick=()=>mask.remove();
+      mask.querySelector('[data-rename-confirm]').onclick=()=>{const value=input.value.trim();if(!value){showToast('请输入方案名称');return;}f.name=value;f.updated='刚刚';savePlans();renderFreeDetail(f.id);showToast('方案名称已更新');};
+      mask.onclick=e=>{if(e.target===mask)mask.remove();};
+    }
+
+    function renderRecords(){
+      app.innerHTML=`<section class="page no-bottom">${pageHead('套系搭配记录','自由搭配方案')}
+        <div class="result-summary"><b>${state.freePlans.length} 条记录</b><span>按更新时间排序</span></div>
+        <div class="suite-list">${state.freePlans.map(f=>`<article class="free-card" data-free="${f.id}"><div class="free-cover ${f.generated?'':'empty'}">${f.generated?`<img src="${f.image}" alt="${f.name}">`:'<div><i>✦</i>等待AI生成</div>'}</div><div class="free-info"><span class="status-pill ${f.generated?'ready':''}">${f.generated?'已生成效果':'待生成效果'}</span><h3>${f.name}</h3><p>${f.space} · ${f.style} · ${f.productIds.length}件商品</p><p>更新于${f.updated}</p><strong>${money(f.price)}</strong></div></article>`).join('')}</div></section>`;
+      bindBack(); app.querySelectorAll('[data-free]').forEach(n=>n.onclick=()=>navigate('freeDetail',{id:n.dataset.free}));
+    }
+
+    function relatedCategoryLabel(category){ return ({休闲椅:'椅子',餐椅:'椅子'}[category]||category); }
+    function relatedProductCandidates(current,category){
+      const spaces=current.spaces||[],styles=current.styles||[];
+      return products.filter(item=>item.id!==current.id&&item.category===category&&(item.spaces||[]).some(v=>spaces.includes(v))&&(item.styles||[]).some(v=>styles.includes(v)));
+    }
+    function relatedCategoryOptions(current){
+      const space=current.spaces?.[0]||'客厅';
+      const rules={客厅:['沙发','茶几','休闲椅','边几'],卧室:['床','床头柜','衣柜'],餐厅:['餐桌','餐椅','餐边柜'],书房:['书桌','书柜','休闲椅'],阳台:['休闲椅','边几']};
+      const preferred=(rules[space]||[]).filter(category=>category!==current.category&&relatedProductCandidates(current,category).length);
+      if(preferred.length)return preferred;
+      return [...new Set(products.filter(item=>item.id!==current.id&&(item.spaces||[]).some(v=>(current.spaces||[]).includes(v))&&(item.styles||[]).some(v=>(current.styles||[]).includes(v))).map(item=>item.category))];
+    }
+
+    function renderProductDetail(id){
+      const p=product(id)||products[0];
+      const assoc=suites.find(s=>s.space===p.spaces?.[0]&&s.style===p.styles?.[0]&&s.productIds.includes(p.id))||suites[0];
+      const recommendCategories=relatedCategoryOptions(p);
+      if(!recommendCategories.includes(state.productRecommendCategory)) state.productRecommendCategory=recommendCategories[0]||'';
+      const recs=relatedProductCandidates(p,state.productRecommendCategory);
+      const sameSeries=products.filter(item=>item.id!==p.id&&item.category===p.category).slice(0,4);
+      const params=[['商品型号',p.code],['适用空间',p.spaces?.join('、')||'客厅'],['主体材质',p.category==='沙发'?'头层牛皮 / 实木框架':'实木 / 环保板材'],['风格',p.styles?.join('、')||'现代简约'],['包装件数','3件'],['安装方式','专业师傅上门安装'],['质保期限','主体结构3年'],['产地','广东佛山']];
+      app.innerHTML=`<section class="page product-detail-page">${pageHead('商品详情',p.code)}
+        <div class="pd-gallery"><img src="${p.image}" alt="${p.short}"><button class="pd-home-effect" data-product-effect><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4v-9Z"/><path d="M9 20v-6h6v6"/></svg>放我家效果</button><span class="pd-gallery-count">1 / 6</span></div>
+        <article class="pd-card"><h2 class="pd-title">${p.name}</h2><div class="pd-subline"><span>${p.category}</span><span>${p.spec}</span><span>库存${p.stock}件</span></div><div class="pd-price-row"><strong>${money(p.price)}</strong><span>预计货期 7 天</span></div><div class="pd-promo"><div class="pd-promo-row"><b>活动</b><span>套系同购享组合优惠，实际优惠以下单计算为准</span><span>查看</span></div><div class="pd-promo-row"><b>服务</b><span>送装一体 · 全国联保 · 7天价保</span><span>详情</span></div></div><div class="pd-service-row">${[['送','送装一体'],['保','品质保障'],['换','无忧换新'],['查','门店查货']].map(([icon,name])=>`<span class="pd-service"><i>${icon}</i>${name}</span>`).join('')}</div></article>
+        <article class="pd-card"><div class="pd-section-head"><h3>规格选择</h3><span>已选：${p.spec}</span></div><div class="pd-spec-list"><div class="pd-spec-row"><span>颜色</span><div class="pd-options"><button class="pd-option is-active">${p.spec.split('·')[0].trim()}</button><button class="pd-option">深灰色</button><button class="pd-option">奶咖色</button></div></div><div class="pd-spec-row"><span>尺寸</span><div class="pd-options"><button class="pd-option is-active">标准款</button><button class="pd-option">大户型款</button><button class="pd-option">小户型款</button></div></div><div class="pd-spec-row"><span>数量</span><div class="pd-options"><button class="pd-option">−</button><button class="pd-option is-active">1</button><button class="pd-option">＋</button></div></div></div><div class="pd-stock-note">当前门店可售库存 ${p.stock} 件，支持跨店调拨；实际库存与价格以下单页面为准。</div></article>
+        <article class="pd-card"><div class="pd-section-head"><h3>所属套系</h3><span>从单品扩展为完整方案</span></div><div class="association-card" data-suite="${assoc.id}"><img src="${assoc.image}" alt="${assoc.name}"><div><b>${assoc.name}</b><p>包含当前商品 · ${assoc.productIds.length}件商品 · 套系价${money(assoc.price)}</p></div></div></article>
+        <article class="pd-card"><div class="pd-section-head"><h3>搭配品推荐</h3><span>同风格 · 同空间</span></div><div class="pd-match-categories">${recommendCategories.map(category=>`<button class="pd-match-category ${state.productRecommendCategory===category?'is-active':''}" data-match-category="${category}">${relatedCategoryLabel(category)}</button>`).join('')}</div><div class="pd-match-scroll">${recs.map(r=>`<article class="pd-match-card ${state.productMatches.includes(r.id)?'is-selected':''}" data-match="${r.id}"><img src="${r.image}" alt="${r.short}"><span class="pd-match-check">✓</span><div class="pd-match-card-copy"><b>${r.short}</b><strong>${money(r.price)}</strong></div></article>`).join('')}</div><p style="margin:5px 0 0;color:var(--muted);font-size:10px">勾选商品后，可与当前商品一并加入购物车或生成搭配方案。</p></article>
+        <article class="pd-card"><div class="pd-section-head"><h3>商品参数</h3><span>参数以当前 SKU 为准</span></div><div class="pd-param-grid">${params.map(([k,v])=>`<div class="pd-param"><span>${k}</span><b>${v}</b></div>`).join('')}</div></article>
+        <article class="pd-card"><div class="pd-detail-nav"><span class="is-active">商品详情</span><span>规格参数</span><span>售后保障</span></div><div class="pd-feature"><img src="${assoc.image}" alt="空间搭配效果"><div class="pd-feature-copy"><b>围绕真实生活场景设计</b><p>兼顾舒适体验、空间比例和日常打理，让家具不只单件好看，放进家里也更协调。</p></div></div><div class="pd-feature"><img src="${p.image}" alt="${p.short}结构展示"><div class="pd-feature-copy"><b>${p.category==='沙发'?'头层牛皮接触面，柔韧耐用':'稳固结构，日常使用更安心'}</b><p>选用适合高频家庭使用的材料与结构，触感、支撑和耐用性取得平衡。</p></div></div><div class="pd-feature"><img src="${ASSETS.suiteCream}" alt="空间细节"><div class="pd-feature-copy"><b>细节考虑更周全</b><p>圆润边角、合理离地高度和易清洁表面，降低日常维护成本，也更适合有老人或孩子的家庭。</p></div></div></article>
+        <article class="pd-card"><div class="pd-section-head"><h3>同系列商品</h3><span>查看更多 ›</span></div><div class="pd-recommend-grid">${sameSeries.map(item=>`<div class="pd-recommend-card" data-related-product="${item.id}"><img src="${item.image}" alt="${item.short}"><div><b>${item.short}</b><strong>${money(item.price)}</strong></div></div>`).join('')}</div></article>
+        <div class="detail-actions product-detail-actions" aria-label="商品操作栏">
+          <button class="product-action-short" type="button" aria-label="购物车"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/><path d="M2.5 3.5h2.2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 7H6"/></svg><span>购物车</span></button>
+          <button class="product-action-short" type="button" aria-label="分享"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l4-4 4 4"/><path d="M18 1v12"/><path d="M10 5H6a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-4"/></svg><span>分享</span></button>
+          <button class="product-action-short" type="button" aria-label="收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>收藏</span></button>
+          <button class="action-btn" type="button">加入购物车</button>
+          <button class="action-btn primary" type="button">立即购买</button>
+        </div></section>`;
+      bindBack();
+      app.querySelector('[data-suite]').onclick=()=>navigate('suiteDetail',{id:assoc.id});
+      app.querySelector('[data-product-effect]').onclick=()=>{state.generatePlanId=null;state.pickerSelected=[p.id];state.generateScene='replace';state.pickerSpace=p.spaces?.[0]||'客厅';state.pickerStyle=p.styles?.[0]||'现代简约风';navigate('linsyHome',{tab:'generate',source:'product',productId:p.id});};
+      app.querySelectorAll('[data-match-category]').forEach(n=>n.onclick=()=>{state.productRecommendCategory=n.dataset.matchCategory;renderProductDetail(p.id);});
+      app.querySelectorAll('[data-match]').forEach(n=>n.onclick=()=>{const x=n.dataset.match;state.productMatches=state.productMatches.includes(x)?state.productMatches.filter(v=>v!==x):[...state.productMatches,x];renderProductDetail(p.id);});
+      app.querySelectorAll('[data-related-product]').forEach(n=>n.onclick=()=>{state.productMatches=[];state.productRecommendCategory='';navigate('productDetail',{id:n.dataset.relatedProduct});});
+      app.querySelectorAll('.pd-option').forEach(n=>n.onclick=()=>{const row=n.closest('.pd-options');row.querySelectorAll('.pd-option').forEach(x=>x.classList.remove('is-active'));n.classList.add('is-active');});
+    }
+
+    function aiCustomer(id=state.aiCustomerId){ return AI_CUSTOMERS.find(item=>item.id===id); }
+    function aiResults(id=state.aiGeneratedCustomerId){ return AI_RECOMMENDATIONS[id]||[]; }
+    function aiProductCard(item){
+      const p=product(item[0]); if(!p)return '';
+      return `<article class="ai-product-card" data-ai-product="${p.id}"><img src="${p.image}" alt="${p.short}"><div class="ai-product-copy"><b>${p.short}</b><p>${item[1]}</p><strong>${money(p.price)}</strong></div></article>`;
+    }
+    function renderAiRecommendation(){
+      const customer=aiCustomer();
+      const generated=customer&&state.aiGeneratedCustomerId===customer.id;
+      const results=generated?aiResults(customer.id):[];
+      const profile=customer?`<div class="ai-profile"><div class="ai-avatar">${customer.initials}</div><div><b>${customer.name} <small style="display:inline;margin-left:4px">${customer.phone}</small></b><small>${customer.meta}</small><div class="ai-profile-tags">${customer.tags.map(tag=>`<span class="ai-profile-tag">${tag}</span>`).join('')}</div></div></div><p class="linsy-form-note">画像洞察：${customer.insight}</p>`:'';
+      const resultContent=state.aiGenerating
+        ?`<section class="ai-panel ai-loading"><div class="ai-spinner"></div><b>AI 正在分析客户画像</b><p>匹配生活需求、商品特征与空间偏好…</p></section>`
+        :generated
+          ?`<section class="ai-panel ai-result-summary"><div><b>已生成专属推荐清单</b><span>基于 ${customer.tags.length} 个关键画像标签</span></div><div class="ai-result-count">${results.length}</div></section>${results.map(category=>`<section class="ai-panel ai-category"><div class="ai-category-head"><div class="ai-category-icon">${category.icon}</div><div><h3>${category.title}</h3><span class="ai-category-label">${category.tag}</span></div></div><p class="ai-reason"><b>推荐理由：</b>${category.reason}</p><div class="ai-product-grid">${category.items.map(aiProductCard).join('')}</div></section>`).join('')}<section class="ai-panel ai-poster-cta"><h3>把推荐清单发给客户</h3><p>一键生成包含画像标签、类别理由和精选商品的客户专属海报。</p><button data-ai-create-poster>生成客户海报 →</button></section>`
+          :`<section class="ai-panel ai-empty"><i>✦</i><b>${customer?'画像已准备好':'等待选择客户'}</b><p>${customer?'点击“生成 AI 推荐”，系统将把画像标签转化为可讲解的商品清单。':'先选择一位客户，AI 将基于家庭成员、生活方式与偏好生成分类推荐。'}</p></section>`;
+      app.innerHTML=`<section class="ai-page">${pageHead('AI智能推荐','画像驱动 · 功能演示','<span class="ai-profile-tag">AI Beta</span>')}<div class="ai-hero"><span class="ai-hero-badge">✦ AI 导购助手</span><h2>让画像变成<br>可讲的推荐清单</h2><p>自动识别客户的生活需求，按场景分类推荐商品，并解释为什么适合。</p></div><main class="ai-workspace"><section class="ai-panel"><div class="ai-panel-head"><h3>选择客户</h3><span>画像数据来自客户中心</span></div><select class="ai-customer-select" data-ai-customer ${state.aiGenerating?'disabled':''}><option value="">请选择一位客户</option>${AI_CUSTOMERS.map(item=>`<option value="${item.id}" ${state.aiCustomerId===item.id?'selected':''}>${item.name}　${item.tags.join(' / ')}</option>`).join('')}</select>${profile}<button class="ai-generate-button" data-ai-generate ${!customer||state.aiGenerating?'disabled':''}>${state.aiGenerating?'正在生成…':generated?'重新生成 AI 推荐':'生成 AI 推荐'}</button></section>${resultContent}</main></section>`;
+      bindBack();
+      app.querySelector('[data-ai-customer]').onchange=e=>{state.aiCustomerId=e.target.value;state.aiGeneratedCustomerId='';state.aiGenerating=false;renderAiRecommendation();};
+      app.querySelector('[data-ai-generate]')?.addEventListener('click',()=>{
+        if(!state.aiCustomerId){showToast('请先选择客户');return;}
+        const requestedId=state.aiCustomerId;
+        state.aiGeneratedCustomerId='';state.aiGenerating=true;renderAiRecommendation();
+        setTimeout(()=>{state.aiGenerating=false;state.aiGeneratedCustomerId=requestedId;if(state.route.name==='aiRecommendation'){renderAiRecommendation();requestAnimationFrame(()=>{const summary=app.querySelector('.ai-result-summary');if(summary)app.scrollTo({top:Math.max(0,summary.offsetTop-66),behavior:'smooth'});});showToast('AI推荐已生成');}},950);
+      });
+      app.querySelectorAll('[data-ai-product]').forEach(node=>node.onclick=()=>navigate('productDetail',{id:node.dataset.aiProduct}));
+      app.querySelector('[data-ai-create-poster]')?.addEventListener('click',()=>navigate('aiPoster'));
+    }
+
+    function renderAiPoster(){
+      const customer=aiCustomer(state.aiGeneratedCustomerId);
+      const results=aiResults();
+      if(!customer||!results.length){state.route={name:'aiRecommendation'};renderAiRecommendation();return;}
+      app.innerHTML=`<section class="ai-poster-page">${pageHead('推荐海报','预览效果')}<main class="ai-poster-stage"><article class="ai-poster-sheet"><header class="ai-poster-top"><div class="ai-poster-brand">LINSY 林氏家居 · AI 导购推荐</div><h2>${customer.name}的专属家居清单</h2><p>从生活画像出发，为真实的家推荐更合适的家具</p><div class="ai-poster-tags">${customer.tags.map(tag=>`<span>${tag}</span>`).join('')}</div></header><div class="ai-poster-body">${results.map(category=>`<section class="ai-poster-category"><div class="ai-poster-category-head"><i>${category.icon}</i><b>${category.title}</b></div><p>${category.reason}</p><div class="ai-poster-products">${category.items.map(item=>{const p=product(item[0]);return `<div class="ai-poster-product"><img src="${p.image}" alt="${p.short}"><div><b>${p.short}</b><strong>${money(p.price)}</strong></div></div>`}).join('')}</div></section>`).join('')}</div><div class="ai-poster-footnote">AI 推荐仅供选购参考，商品价格、库存与规格以门店实际信息为准</div></article></main><footer class="ai-poster-actions"><button data-ai-poster-back>返回推荐</button><button class="primary" data-ai-poster-download>下载海报 PNG</button></footer></section>`;
+      bindBack();
+      app.querySelector('[data-ai-poster-back]').onclick=goBack;
+      app.querySelector('[data-ai-poster-download]').onclick=()=>downloadAiPoster(customer,results);
+    }
+
+    function canvasRoundRect(ctx,x,y,width,height,radius,fill){
+      const r=Math.min(radius,width/2,height/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+width,y,x+width,y+height,r);ctx.arcTo(x+width,y+height,x,y+height,r);ctx.arcTo(x,y+height,x,y,r);ctx.arcTo(x,y,x+width,y,r);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    }
+    function canvasLines(ctx,text,maxWidth,maxLines=2){
+      const chars=[...text],lines=[];let current='';
+      chars.forEach(char=>{const next=current+char;if(ctx.measureText(next).width>maxWidth&&current){lines.push(current);current=char;}else current=next;});
+      if(current)lines.push(current);
+      if(lines.length>maxLines){lines.length=maxLines;while(ctx.measureText(lines[maxLines-1]+'…').width>maxWidth)lines[maxLines-1]=lines[maxLines-1].slice(0,-1);lines[maxLines-1]+='…';}
+      return lines;
+    }
+    function drawCanvasLines(ctx,text,x,y,maxWidth,lineHeight,maxLines=2){canvasLines(ctx,text,maxWidth,maxLines).forEach((line,index)=>ctx.fillText(line,x,y+index*lineHeight));}
+    function downloadAiPoster(customer,results){
+      const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1440;const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#f2f6f6';ctx.fillRect(0,0,1080,1440);
+      const gradient=ctx.createLinearGradient(0,0,1080,330);gradient.addColorStop(0,'#164e60');gradient.addColorStop(.58,'#0d827c');gradient.addColorStop(1,'#26c2b3');ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,330);
+      ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(1008,48,170,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(1008,48,225,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='700 24px "Microsoft YaHei", sans-serif';ctx.fillText('LINSY 林氏家居 · AI 导购推荐',64,66);
+      ctx.fillStyle='#fff';ctx.font='800 54px "Microsoft YaHei", sans-serif';ctx.fillText(`${customer.name}的专属家居清单`,64,148);
+      ctx.fillStyle='rgba(255,255,255,.76)';ctx.font='24px "Microsoft YaHei", sans-serif';ctx.fillText('从生活画像出发，为真实的家推荐更合适的家具',64,196);
+      let tagX=64;customer.tags.forEach(tag=>{ctx.font='700 22px "Microsoft YaHei", sans-serif';const width=ctx.measureText(tag).width+42;canvasRoundRect(ctx,tagX,235,width,48,24,'rgba(255,255,255,.15)');ctx.fillStyle='#fff';ctx.fillText(tag,tagX+21,267);tagX+=width+14;});
+      results.slice(0,3).forEach((category,index)=>{
+        const x=54,y=360+index*316,w=972,h=286;canvasRoundRect(ctx,x,y,w,h,22,'#fff');
+        canvasRoundRect(ctx,x+26,y+24,58,58,16,'#e6f7f3');ctx.fillStyle='#08796f';ctx.font='800 25px "Microsoft YaHei", sans-serif';ctx.textAlign='center';ctx.fillText(category.title.slice(0,1),x+55,y+62);ctx.textAlign='left';
+        ctx.fillStyle='#17272c';ctx.font='800 31px "Microsoft YaHei", sans-serif';ctx.fillText(category.title,x+103,y+54);
+        ctx.fillStyle='#0b8b80';ctx.font='700 19px "Microsoft YaHei", sans-serif';ctx.fillText(category.tag,x+103,y+81);
+        ctx.fillStyle='#5d696e';ctx.font='22px "Microsoft YaHei", sans-serif';drawCanvasLines(ctx,`推荐理由：${category.reason}`,x+27,y+122,w-54,32,2);
+        category.items.slice(0,2).forEach((item,itemIndex)=>{const p=product(item[0]),cardX=x+27+itemIndex*467,cardY=y+193;canvasRoundRect(ctx,cardX,cardY,448,68,13,'#f3f7f7');canvasRoundRect(ctx,cardX+10,cardY+10,48,48,12,itemIndex?'#dcefeb':'#dce7ed');ctx.fillStyle=itemIndex?'#0c8278':'#315c6b';ctx.font='800 20px "Microsoft YaHei", sans-serif';ctx.textAlign='center';ctx.fillText(p.category.slice(0,1),cardX+34,cardY+41);ctx.textAlign='left';ctx.fillStyle='#253439';ctx.font='700 20px "Microsoft YaHei", sans-serif';const name=canvasLines(ctx,p.short,250,1)[0];ctx.fillText(name,cardX+72,cardY+30);ctx.fillStyle='#df3f36';ctx.font='800 20px "Microsoft YaHei", sans-serif';ctx.fillText(money(p.price),cardX+72,cardY+55);});
+      });
+      ctx.fillStyle='#263a40';ctx.font='800 25px "Microsoft YaHei", sans-serif';ctx.textAlign='center';ctx.fillText('懂你的生活，才更懂你的家',540,1340);ctx.fillStyle='#929da1';ctx.font='18px "Microsoft YaHei", sans-serif';ctx.fillText('AI 推荐仅供选购参考，商品价格、库存与规格以门店实际信息为准',540,1379);ctx.textAlign='left';
+      canvas.toBlob(blob=>{if(!blob){showToast('海报生成失败，请重试');return;}const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`林氏AI推荐-${customer.name}.png`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('海报已下载，可发送给客户');},'image/png');
+    }
+
+    function renderStatic(type){
+      const names={display:'摆场商品',package:'套餐搭配',cart:'购物车',customer:'客户中心',mine:'我的'};
+      app.innerHTML=`<section class="page">${pageHead(names[type]||'现有功能')}<div class="static-state"><div><i>${type==='cart'?'🛒':'▦'}</i><b>${names[type]||'现有功能'}</b><span>本模块不在本次套系销售演示流程中，仅保留静态展示。</span></div></div>${bottomNav(type==='cart'?'cart':'')}</section>`;
+      bindBusinessCommon();
+      bindBack();
+    }
+
+    function linsyHeader(){
+      return `<header class="linsy-home-topbar"><div class="linsy-header-left"><button class="linsy-back" data-linsy-back aria-label="返回来源页面">‹</button><div class="linsy-brand" aria-label="林氏放我家"><b>LINSY</b><span>林氏放我家</span></div></div><button class="linsy-user" data-linsy-customer><b>未选择客户</b><span>⌄</span><span>可选</span></button></header>`;
+    }
+    function linsyTabs(active){
+      return `<nav class="linsy-tabs"><button class="${active==='generate'?'is-active':''}" data-linsy-tab="generate">生成效果图</button><button class="${active==='history'?'is-active':''}" data-linsy-tab="history">生成记录</button></nav>`;
+    }
+    function linsyProductLimit(){ return state.generateMode==='real'&&state.generateScene==='replace'?1:4; }
+    function linsySelectedItems(ids){
+      return ids.map(id=>{const p=product(id);if(!p)return '';return `<div class="linsy-selected-item"><img src="${p.image}" alt="${p.short}"><div><b>${p.short}</b><span>${p.code} · ${p.spec}</span></div><button class="linsy-selected-remove" data-linsy-remove="${id}" aria-label="删除">×</button></div>`}).join('');
+    }
+    function linsyProductMini(id){
+      const p=product(id); if(!p) return '';
+      return `<div class="mini-product"><img src="${p.image}" alt="${p.short}"><div><b>${p.short}</b><small>${p.code} · ${p.spec}<br>库存 ${p.stock} 件</small></div></div>`;
+    }
+    function renderLinsyGenerateContent(){
+      const ids=state.pickerSelected;
+      const limit=linsyProductLimit();
+      const selectedBlock=`<div class="linsy-selected-head"><strong>已选商品（${ids.length}/${limit}）</strong><button class="linsy-select-button" data-open-linsy-picker>选择商品</button></div>${ids.length?`<div class="linsy-selected-grid">${linsySelectedItems(ids)}</div>`:`<p class="linsy-form-note">还没有选择商品，点击右侧入口从套系或单品中选择。</p>`}`;
+      if(state.generateMode==='real') return `<div class="linsy-mode-tabs"><button class="linsy-mode-tab is-active" data-linsy-mode="real">有实景图</button><button class="linsy-mode-tab" data-linsy-mode="empty">无实景图</button></div><section class="linsy-form-section"><h2>第 1 步：选择生成类型</h2><div class="linsy-generate-types">${[['replace','旧家具置换'],['fusion','新家具融合'],['placement','指定家具位置']].map(([id,name])=>`<button class="linsy-type-chip ${state.generateScene===id?'is-active':''}" data-linsy-scene="${id}">${name}</button>`).join('')}</div><p class="linsy-form-note">“旧家具置换”为单品替换；其他类型最多选择 4 件商品。“指定家具位置”支持在空间中指定大致摆放位置，AI 自动优化朝向与比例。</p></section><section class="linsy-form-section"><h2>第 2 步：上传实景图及选择商品</h2><label class="linsy-upload-box">${state.roomObjectUrl?`<img src="${state.roomObjectUrl}" alt="客户实景图">`:`<div><b>上传实景图</b>${state.roomFileName?`<p class="linsy-form-note">${state.roomFileName}</p>`:''}</div>`}<input type="file" accept="image/*" hidden data-linsy-room-file></label>${selectedBlock}</section>`;
+      return `<div class="linsy-mode-tabs"><button class="linsy-mode-tab" data-linsy-mode="real">有实景图</button><button class="linsy-mode-tab is-active" data-linsy-mode="empty">无实景图</button></div><section class="linsy-form-section"><h2>第 1 步：选择功能空间</h2><div class="linsy-generate-types">${SUITE_SPACE_OPTIONS.map(v=>`<button class="linsy-type-chip ${state.pickerSpace===v?'is-active':''}" data-linsy-space="${v}">${v}</button>`).join('')}</div></section><section class="linsy-form-section"><h2>第 2 步：选择空间风格</h2><div class="linsy-generate-types">${SUITE_STYLE_OPTIONS.map(v=>`<button class="linsy-type-chip ${state.pickerStyle===v?'is-active':''}" data-linsy-style="${v}">${v}</button>`).join('')}</div></section><section class="linsy-form-section"><h2>第 3 步：选择商品</h2>${selectedBlock}</section>`;
+    }
+    function linsyHistoryRecords(){
+      const base=[
+        {id:'mock-generating',status:'generating',statusText:'生成中',title:'有实景图生成',space:'客厅',style:'原木风',ids:['p3','p4'],time:'今天 18:52',images:[ASSETS.suiteCream,ASSETS.p3,ASSETS.p4]},
+        {id:'mock-pending-real',status:'pending',statusText:'待确认',title:'有实景图生成',space:'客厅',style:'现代简约风',ids:['p1','p4'],time:'今天 18:39',images:[ASSETS.suiteModern,ASSETS.p1,ASSETS.p4,ASSETS.aiResult]},
+        {id:'mock-pending-empty',status:'pending',statusText:'待确认',title:'无实景图生成',space:'卧室',style:'奶油风',ids:['p8','p10'],time:'今天 18:24',images:[ASSETS.p8,ASSETS.p4,ASSETS.suiteOak,ASSETS.suiteCream]}
+      ];
+      const completed=state.freePlans.filter(f=>f.generated).map(f=>({id:f.id,planId:f.id,status:'completed',statusText:'已完成',title:f.image?'有实景图生成':'无实景图生成',space:f.space,style:f.style,ids:f.productIds,time:f.updated,images:[f.image,...f.productIds.map(id=>product(id)?.image)].filter(Boolean)}));
+      return [...state.linsySubmittedRecords,...base,...completed];
+    }
+    function renderLinsyHistory(){
+      const all=linsyHistoryRecords();
+      const list=state.linsyHistoryFilter?all.filter(v=>v.status===state.linsyHistoryFilter):all;
+      return `<div class="linsy-workspace"><div class="history-tools"><span>${all.length} 条记录</span><div class="history-filters">${[['generating','生成中'],['pending','待确认'],['completed','已完成']].map(([id,name])=>`<button class="history-filter ${state.linsyHistoryFilter===id?'is-active':''}" data-history-filter="${id}">${name}</button>`).join('')}</div></div>${list.map(item=>{const images=item.images.slice(0,4);return `<article class="history-card" data-history-record="${item.id}"><div class="history-preview count-${images.length}">${images.map(src=>`<img src="${src}" alt="">`).join('')}</div><div class="history-main"><div class="history-head"><b>${item.title}</b><span class="history-status ${item.status==='completed'?'completed':''}">${item.statusText}</span></div><p>${item.space} · ${item.style}</p><p>${item.status==='pending'?'已生成 2 张效果图':`已选 ${item.ids.length} 件商品`}</p><p>${item.time}</p></div></article>`}).join('')}</div>`;
+    }
+    function leaveLinsy(){
+      const internal=new Set(['linsyHome','linsyPicker','generate','generating','effectSelect','effect']);
+      for(let i=state.history.length-1;i>=0;i-=1){
+        const source=state.history[i];
+        if(!internal.has(source.name)){
+          state.route=structuredClone(source);
+          state.history=state.history.slice(0,i);
+          render(); app.scrollTop=0; return;
+        }
+      }
+      state.route={name:'products'}; state.history=[]; render(); app.scrollTop=0;
+    }
+    function renderLinsyHome(){
+      const active=state.route.tab||'generate';
+      app.innerHTML=`<section class="linsy-page ${active==='generate'?'has-workbar':''}">${linsyHeader()}${linsyTabs(active)}${active==='generate'?`<main class="linsy-workspace">${renderLinsyGenerateContent()}</main><footer class="linsy-workbar"><button data-start-generate>生成 AI 效果图</button></footer>`:renderLinsyHistory()}</section>`;
+      app.querySelector('[data-linsy-back]').onclick=leaveLinsy;
+      app.querySelector('[data-linsy-customer]').onclick=()=>showToast('客户选择为可选项');
+      app.querySelectorAll('[data-linsy-tab]').forEach(n=>n.onclick=()=>navigate('linsyHome',{tab:n.dataset.linsyTab}));
+      app.querySelectorAll('[data-linsy-mode]').forEach(n=>n.onclick=()=>{state.generateMode=n.dataset.linsyMode;renderLinsyHome();});
+      app.querySelectorAll('[data-linsy-scene]').forEach(n=>n.onclick=()=>{state.generateScene=n.dataset.linsyScene;if(state.generateScene==='replace'&&state.pickerSelected.length>1){state.pickerSelected=state.pickerSelected.slice(0,1);showToast('旧家具置换仅支持选择1件商品');}renderLinsyHome();});
+      app.querySelectorAll('[data-linsy-space]').forEach(n=>n.onclick=()=>{state.pickerSpace=n.dataset.linsySpace;renderLinsyHome();});
+      app.querySelectorAll('[data-linsy-style]').forEach(n=>n.onclick=()=>{state.pickerStyle=n.dataset.linsyStyle;renderLinsyHome();});
+      app.querySelectorAll('[data-linsy-remove]').forEach(n=>n.onclick=()=>{state.pickerSelected=state.pickerSelected.filter(id=>id!==n.dataset.linsyRemove);renderLinsyHome();});
+      app.querySelector('[data-open-linsy-picker]')?.addEventListener('click',()=>navigate('linsyPicker'));
+      const file=app.querySelector('[data-linsy-room-file]');
+      if(file) file.onchange=()=>{const picked=file.files?.[0];if(!picked)return;state.roomFileName=picked.name;if(state.roomObjectUrl)URL.revokeObjectURL(state.roomObjectUrl);state.roomObjectUrl=URL.createObjectURL(picked);renderLinsyHome();};
+      app.querySelector('[data-start-generate]')?.addEventListener('click',()=>{
+        if(!state.pickerSelected.length){showToast('请先选择商品');return;}
+        const ids=[...state.pickerSelected];
+        state.linsySubmittedRecords.unshift({id:`submitted-${Date.now()}`,status:'generating',statusText:'生成中',title:state.generateMode==='real'?'有实景图生成':'无实景图生成',space:state.pickerSpace,style:state.pickerStyle,ids,time:'刚刚',images:[state.roomObjectUrl,...ids.map(id=>product(id)?.image)].filter(Boolean)});
+        showToast('已提交，请移步生成记录查看');
+      });
+      app.querySelectorAll('[data-history-filter]').forEach(n=>n.onclick=()=>{state.linsyHistoryFilter=state.linsyHistoryFilter===n.dataset.historyFilter?'':n.dataset.historyFilter;renderLinsyHome();});
+      app.querySelectorAll('[data-history-record]').forEach(n=>n.onclick=()=>{const item=linsyHistoryRecords().find(v=>v.id===n.dataset.historyRecord);if(!item)return;if(item.status==='generating'){showToast('效果图生成中，请稍后查看');return;}state.pickerSelected=[...item.ids];state.generatePlanId=item.planId||null;if(item.status==='pending'){state.selectedCandidate=0;navigate('effectSelect',{planId:item.planId||null});}else{state.selectedEffectImage=item.images[0]||ASSETS.aiResult;navigate('effect',{planId:item.planId||null});}});
+    }
+    function linsyProductMaterial(p){
+      const text=`${p.name}${p.spec}`;
+      if(/皮/.test(text)) return '皮艺';
+      if(/布|软包/.test(text)) return '布艺/软包';
+      if(/岩板/.test(text)) return '岩板';
+      if(/实木|原木|胡桃/.test(text)) return '实木/木质';
+      return '板木/其他';
+    }
+    function linsyProductFunction(p){
+      if(['衣柜','餐边柜','书柜','床头柜'].includes(p.category)||/收纳|储物/.test(p.name)) return '收纳扩容';
+      if(['沙发','床','餐椅','休闲椅'].includes(p.category)) return '舒适承托';
+      if(['边几','茶几'].includes(p.category)) return '灵活摆放';
+      return '易于打理';
+    }
+    function linsyProductService(p){ return p.stock>=15?'库存充足':p.stock>0?'现货可选':'预订商品'; }
+    function linsyFilterOption(label,value,key){
+      const on=state.linsyPickerDraftFilter[key]===value;
+      return `<button class="linsy-filter-chip ${on?'is-active':''}" data-linsy-filter-key="${key}" data-linsy-filter-value="${value}">${label}</button>`;
+    }
+    function linsyFilterSection(title,key,items){
+      return `<section class="linsy-filter-section"><h3>${title}</h3><div class="linsy-filter-grid">${items.map(([value,label])=>linsyFilterOption(label,value,key)).join('')}</div></section>`;
+    }
+    function renderLinsyFilterDrawer(){
+      const all=(label='全部')=>['all',label];
+      const styles=[all('全部风格'),...SUITE_STYLE_OPTIONS.map(v=>[v,v])];
+      const spaces=[all('全部空间'),...SUITE_SPACE_OPTIONS.map(v=>[v,v])];
+      const suiteSections=`${linsyFilterSection('风格','style',styles)}${linsyFilterSection('功能空间','space',spaces)}${linsyFilterSection('排序','sort',[['recommended','综合推荐'],['name_asc','名称顺序'],['products_desc','商品数优先']])}`;
+      const categories=[all('全部品类'),...[...new Set(products.map(p=>p.category))].map(v=>[v,v])];
+      const functions=[all('全部功能'),...['舒适承托','收纳扩容','灵活摆放','易于打理'].map(v=>[v,v])];
+      const colors=[all('全部颜色'),...[...new Set(products.map(p=>p.spec.split('·')[0].trim()))].slice(0,8).map(v=>[v,v])];
+      const materials=[all('全部材质'),...['皮艺','布艺/软包','岩板','实木/木质','板木/其他'].map(v=>[v,v])];
+      const services=[all('全部服务'),...['库存充足','现货可选','预订商品'].map(v=>[v,v])];
+      const productSections=`${linsyFilterSection('品类','category',categories)}${linsyFilterSection('风格','style',styles)}${linsyFilterSection('功能空间','space',spaces)}${linsyFilterSection('功能','function',functions)}${linsyFilterSection('颜色','color',colors)}${linsyFilterSection('材质','material',materials)}${linsyFilterSection('服务','service',services)}${linsyFilterSection('排序','sort',[['recommended','综合推荐'],['stock_desc','库存优先'],['name_asc','名称顺序']])}`;
+      return `<div class="linsy-filter-overlay" data-linsy-filter-overlay><aside class="linsy-filter-drawer" role="dialog" aria-label="${state.linsyPickerTab==='suite'?'套系':'单品'}筛选"><header class="linsy-filter-head"><h2>筛选</h2><button data-linsy-filter-close aria-label="关闭">×</button></header>${state.linsyPickerTab==='suite'?suiteSections:productSections}</aside><footer class="linsy-filter-actions"><button data-linsy-filter-reset>重置</button><button data-linsy-filter-confirm>确定</button></footer></div>`;
+    }
+    function linsyFilteredProducts(){
+      const q=state.linsyPickerSearch.trim().toLowerCase();
+      const f=state.linsyPickerFilter;
+      return products.filter(p=>{
+        const color=p.spec.split('·')[0].trim();
+        return (!q||`${p.name}${p.code}${p.category}${p.styles.join('')}${p.spaces.join('')}`.toLowerCase().includes(q))
+          &&(f.category==='all'||p.category===f.category)
+          &&(f.style==='all'||p.styles.includes(f.style))
+          &&(f.space==='all'||p.spaces.includes(f.space))
+          &&(f.function==='all'||linsyProductFunction(p)===f.function)
+          &&(f.color==='all'||color===f.color)
+          &&(f.material==='all'||linsyProductMaterial(p)===f.material)
+          &&(f.service==='all'||linsyProductService(p)===f.service);
+      }).sort((a,b)=>f.sort==='stock_desc'?b.stock-a.stock:f.sort==='name_asc'?a.name.localeCompare(b.name,'zh-CN'):0).slice(0,18);
+    }
+    function linsyFilteredSuites(){
+      const q=state.linsyPickerSearch.trim().toLowerCase();
+      const f=state.linsyPickerFilter;
+      return suites.filter(s=>(!q||`${s.name}${s.style}${s.space}${s.material}`.toLowerCase().includes(q))&&(f.style==='all'||s.style===f.style)&&(f.space==='all'||s.space===f.space)).sort((a,b)=>f.sort==='name_asc'?a.name.localeCompare(b.name,'zh-CN'):f.sort==='products_desc'?b.productIds.length-a.productIds.length:0).slice(0,10);
+    }
+    function renderLinsyProductCards(list){
+      if(!list.length) return `<div class="static-state"><b>暂无匹配单品</b><span>请调整筛选条件后重试</span></div>`;
+      return list.map(p=>{
+        const on=state.pickerSelected.includes(p.id);
+        const relatedSuite=on?suites.find(s=>s.productIds.includes(p.id)):null;
+        const related=relatedSuite?relatedSuite.productIds.filter(id=>id!==p.id).map(product).filter(Boolean):[];
+        return `<article class="linsy-spu-card"><div class="linsy-spu-head"><img src="${p.image}" alt="${p.short}"><div><h3>${p.name}</h3><p>SPU ${p.code.split('-')[0]}</p></div></div><div class="linsy-sku-strip"><button class="linsy-sku-card ${on?'is-selected':''}" data-linsy-toggle="${p.id}"><img src="${p.image}" alt="${p.short}"><b>${p.short}</b><small>${p.spec}</small><span class="linsy-sku-check">✓</span></button></div>${related.length?`<div class="linsy-related-products"><b>同套系推荐商品</b><div class="linsy-related-strip">${related.map(item=>`<button class="linsy-related-card ${state.pickerSelected.includes(item.id)?'is-selected':''}" data-linsy-toggle="${item.id}"><img src="${item.image}" alt="${item.short}"><span>${item.short}</span></button>`).join('')}</div></div>`:''}</article>`;
+      }).join('');
+    }
+    function renderLinsySuiteCards(list){
+      if(!list.length) return `<div class="static-state"><b>暂无匹配套系</b><span>请调整筛选条件后重试</span></div>`;
+      return list.map(s=>`<article class="linsy-suite-pick"><div class="linsy-suite-pick-head"><div><b>${s.name}</b><p style="margin:4px 0 0;color:var(--muted);font-size:9px">${s.space} · ${s.style} · ${s.productIds.length}件商品</p></div></div><div class="linsy-suite-products">${s.productIds.map(id=>{const p=product(id);const on=state.pickerSelected.includes(id);return `<button class="linsy-suite-product ${on?'is-selected':''}" data-linsy-toggle="${id}" title="${p.short}"><img src="${p.image}" alt="${p.short}"></button>`}).join('')}</div></article>`).join('');
+    }
+    function renderLinsyPicker(){
+      const limit=linsyProductLimit();
+      const picked=state.pickerSelected.map(product).filter(Boolean);
+      const content=state.linsyPickerTab==='suite'?renderLinsySuiteCards(linsyFilteredSuites()):renderLinsyProductCards(linsyFilteredProducts());
+      app.innerHTML=`<section class="linsy-picker-page">${pageHead('选择商品')}<div class="linsy-picker-tools"><div class="linsy-mode-tabs"><button class="linsy-mode-tab ${state.linsyPickerTab==='suite'?'is-active':''}" data-linsy-picker-tab="suite">套系选择</button><button class="linsy-mode-tab ${state.linsyPickerTab==='product'?'is-active':''}" data-linsy-picker-tab="product">单品选择</button></div><div class="linsy-picker-search"><input value="${state.linsyPickerSearch}" placeholder="搜索名称 / 型号 / 风格" data-linsy-picker-search><button data-linsy-filter>筛选</button></div></div><main class="linsy-picker-list">${content}</main>${state.linsyPickerFilterOpen?renderLinsyFilterDrawer():''}<footer class="linsy-picker-footer"><div class="linsy-picked-strip">${picked.map(p=>`<div class="linsy-picked-thumb"><img src="${p.image}" alt="${p.short}"><button data-linsy-picked-remove="${p.id}">×</button></div>`).join('')}</div><button data-confirm-linsy-picker>选好了（${picked.length}/${limit}）</button></footer></section>`;
+      bindBack();
+      app.querySelectorAll('[data-linsy-picker-tab]').forEach(n=>n.onclick=()=>{state.linsyPickerTab=n.dataset.linsyPickerTab;state.linsyPickerFilter.sort='recommended';state.linsyPickerDraftFilter=structuredClone(state.linsyPickerFilter);state.linsyPickerFilterOpen=false;renderLinsyPicker();});
+      app.querySelector('[data-linsy-picker-search]').onchange=e=>{state.linsyPickerSearch=e.target.value;renderLinsyPicker();};
+      app.querySelector('[data-linsy-filter]').onclick=()=>{state.linsyPickerDraftFilter=structuredClone(state.linsyPickerFilter);state.linsyPickerFilterOpen=true;renderLinsyPicker();};
+      app.querySelectorAll('[data-linsy-filter-key]').forEach(n=>n.onclick=()=>{state.linsyPickerDraftFilter[n.dataset.linsyFilterKey]=n.dataset.linsyFilterValue;renderLinsyPicker();});
+      app.querySelector('[data-linsy-filter-reset]')?.addEventListener('click',()=>{state.linsyPickerDraftFilter={category:'all',style:'all',space:'all',function:'all',color:'all',material:'all',service:'all',sort:'recommended'};renderLinsyPicker();});
+      app.querySelector('[data-linsy-filter-confirm]')?.addEventListener('click',()=>{state.linsyPickerFilter=structuredClone(state.linsyPickerDraftFilter);state.linsyPickerFilterOpen=false;renderLinsyPicker();});
+      app.querySelector('[data-linsy-filter-close]')?.addEventListener('click',()=>{state.linsyPickerFilterOpen=false;renderLinsyPicker();});
+      app.querySelector('[data-linsy-filter-overlay]')?.addEventListener('click',e=>{if(e.target===e.currentTarget){state.linsyPickerFilterOpen=false;renderLinsyPicker();}});
+      app.querySelectorAll('[data-linsy-toggle]').forEach(n=>n.onclick=()=>{const id=n.dataset.linsyToggle;if(state.pickerSelected.includes(id))state.pickerSelected=state.pickerSelected.filter(v=>v!==id);else if(state.pickerSelected.length>=limit){showToast(`当前类型最多选择${limit}件商品`);return;}else state.pickerSelected.push(id);renderLinsyPicker();});
+      app.querySelectorAll('[data-linsy-picked-remove]').forEach(n=>n.onclick=()=>{state.pickerSelected=state.pickerSelected.filter(v=>v!==n.dataset.linsyPickedRemove);renderLinsyPicker();});
+      app.querySelector('[data-confirm-linsy-picker]').onclick=()=>{if(!state.pickerSelected.length){showToast('请至少选择1件商品');return;}goBack();};
+    }
+    function renderGenerate(){ state.route={name:'linsyHome',tab:'generate'}; renderLinsyHome(); }
+    function renderGenerating(){
+      app.innerHTML=`<section class="generating-view"><div><div class="loader"></div><h2>正在生成空间效果</h2><p>AI 正在理解空间、风格与商品<br>预计需要约 40 秒，Demo 将快速完成</p></div></section>`;
+      setTimeout(()=>{
+        if(state.route.name!=='generating') return;
+        state.selectedCandidate=0;
+        navigate('effectSelect',{planId:state.generatePlanId},true);
+      },2200);
+    }
+    function renderEffectSelect(){
+      const images=state.candidateVersion%2?[ASSETS.suiteCream,ASSETS.aiResult]:[ASSETS.aiResult,ASSETS.suiteModern];
+      app.innerHTML=`<section class="linsy-page">${pageHead('确认AI效果图','选择1张效果图')}<p class="candidate-intro">已生成2张候选效果，请选择一张作为本次方案效果。重新生成会覆盖当前候选图。</p><div class="candidate-grid">${images.map((src,i)=>`<button class="candidate-card ${state.selectedCandidate===i?'is-selected':''}" data-candidate="${i}"><img src="${src}" alt="候选效果图${i+1}">${state.selectedCandidate===i?'<span class="candidate-check">✓</span>':''}</button>`).join('')}</div><div class="candidate-actions"><button data-regenerate-candidates>重新生成</button><button class="primary" data-confirm-candidate>确认使用</button></div></section>`;
+      bindBack();
+      app.querySelectorAll('[data-candidate]').forEach(n=>n.onclick=()=>{state.selectedCandidate=Number(n.dataset.candidate);renderEffectSelect();});
+      app.querySelector('[data-regenerate-candidates]').onclick=()=>{state.candidateVersion+=1;state.selectedCandidate=0;renderEffectSelect();showToast('已覆盖旧候选图');};
+      app.querySelector('[data-confirm-candidate]').onclick=()=>{state.selectedEffectImage=images[state.selectedCandidate]||images[0];if(state.generatePlanId){const f=plan(state.generatePlanId);if(f){f.generated=true;f.image=state.selectedEffectImage;f.updated='刚刚';savePlans();}}navigate('effect',{planId:state.generatePlanId});};
+    }
+    function renderEffect(){
+      const f=state.generatePlanId?plan(state.generatePlanId):null; const ids=f?f.productIds:state.pickerSelected;
+      app.innerHTML=`<section class="linsy-page has-workbar">${pageHead('空间效果','生成完成')}
+        <div class="effect-hero"><img src="${f?.image||state.selectedEffectImage||ASSETS.aiResult}" alt="AI空间效果"></div>
+        <div class="effect-note">AI合成效果仅供搭配与空间感受参考，真实商品外观、规格和颜色以导购平台为准。</div>
+        <article class="generate-card"><div class="section-title"><h3>本次使用商品</h3><span>${ids.length}件</span></div>${ids.map(linsyProductMini).join('')}</article>
+        <div class="effect-actions"><button data-effect-share>分享效果图</button><button data-regenerate>重新生成</button><button data-download>保存图片</button></div></section>`;
+      bindBack();
+      app.querySelector('[data-effect-share]').onclick=()=>showToast('效果图分享卡片已准备好');
+      app.querySelector('[data-download]').onclick=()=>showToast('图片已模拟保存');
+      app.querySelector('[data-regenerate]').onclick=()=>navigate('linsyHome',{tab:'generate',planId:f?.id});
+    }
+
+    function bindBack(){ const b=app.querySelector('[data-back]'); if(b)b.onclick=goBack; }
+    function bindBusinessCommon(){
+      app.querySelectorAll('[data-primary]').forEach(n=>n.onclick=()=>{const r=n.dataset.primary;if(r==='products'||r==='suiteList')navigate(r);else showToast('非本次演示内容');});
+      app.querySelectorAll('[data-route]').forEach(n=>n.onclick=()=>navigate(n.dataset.route));
+      app.querySelectorAll('[data-static]').forEach(n=>n.onclick=()=>renderStatic(n.dataset.static));
+      app.querySelectorAll('[data-outside-demo]').forEach(n=>n.onclick=()=>showToast('非本次演示内容'));
+    }
+    function render(){
+      const r=state.route;
+      if(r.name==='products') return renderProducts();
+      if(r.name==='suiteList') return renderSuiteList();
+      if(r.name==='suiteDetail') return renderSuiteDetail(r.id);
+      if(r.name==='suiteShare') return renderSuiteShare(r.id);
+      if(r.name==='picker') return renderPicker();
+      if(r.name==='freeDetail') return renderFreeDetail(r.id);
+      if(r.name==='records') return renderRecords();
+      if(r.name==='productDetail') return renderProductDetail(r.id);
+      if(r.name==='aiRecommendation') return renderAiRecommendation();
+      if(r.name==='aiPoster') return renderAiPoster();
+      if(['display','package','cart','customer','mine'].includes(r.name)) return renderStatic(r.name);
+      if(r.name==='linsyHome') return renderLinsyHome();
+      if(r.name==='linsyPicker') return renderLinsyPicker();
+      if(r.name==='generate') return renderGenerate();
+      if(r.name==='generating') return renderGenerating();
+      if(r.name==='effectSelect') return renderEffectSelect();
+      if(r.name==='effect') return renderEffect();
+      renderProducts();
+    }
+
+    function syncAppViewport(){
+      if(app.clientHeight) app.style.setProperty('--app-viewport-height', `${app.clientHeight}px`);
+    }
+    window.addEventListener('resize', syncAppViewport, {passive:true});
+    if(window.visualViewport) window.visualViewport.addEventListener('resize', syncAppViewport, {passive:true});
+    syncAppViewport();
+    render();
+  </script>
+</body>
+</html>
